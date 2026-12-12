@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PostType {
+  POST
+  QUESTION
+  MATERIAL
+}
+
+model User {
+  id          String       @id @default(cuid())
+  email       String       @unique
+  displayName String
+  faculty     String       @default("")
+  programme   String       @default("")
+  studyYear   String       @default("")
+  createdAt   DateTime     @default(now())
+  memberships Membership[]
+  groupsOwned StudyGroup[] @relation("GroupOwner")
+  posts       GroupPost[]
+  events      StudyEvent[]
+}
+
+model StudyGroup {
+  id          String       @id @default(cuid())
+  name        String
+  subject     String
+  description String       @default("")
+  joinCode    String       @unique
+  isOpen      Boolean      @default(true)
+  ownerId     String
+  owner       User         @relation("GroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime     @default(now())
+  memberships Membership[]
+  posts       GroupPost[]
+  events      StudyEvent[]
+
+  @@index([subject])
+}
+
+model Membership {
+  userId   String
+  groupId  String
+  joinedAt DateTime   @default(now())
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group    StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([userId, groupId])
+}
+
+model GroupPost {
+  id          String   @id @default(cuid())
+  groupId     String
+  authorId    String
+  type        PostType @default(POST)
+  content     String
+  resourceUrl String?
+  createdAt   DateTime @default(now())
+  group       StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  author      User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, createdAt])
+}
+
+model StudyEvent {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @default("")
+  startsAt    DateTime
+  location    String   @default("")
+  creatorId   String
+  groupId     String
+  creator     User       @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  group       StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, startsAt])
+}

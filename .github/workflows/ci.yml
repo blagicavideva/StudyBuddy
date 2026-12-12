@@ -9,22 +9,91 @@ permissions:
   contents: read
 
 jobs:
-  prototype-and-docs:
-    name: Prototype and documentation checks
+  verify-and-build:
+    name: Typecheck, test, and build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: studybuddy
+          POSTGRES_PASSWORD: studybuddy
+          POSTGRES_DB: studybuddy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U studybuddy -d studybuddy"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://studybuddy:studybuddy@localhost:5432/studybuddy?schema=public
+      EXPO_PUBLIC_API_URL: http://localhost:3000/api
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Check required project files
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check documentation and prototype structure
         run: |
           test -f README.md
-          test -f prototip/index.html
-          test -f prototip/alternativa.html
           test -f dokumentacija/nacrt.md
           test -f dokumentacija/mockupi.md
           test -f dokumentacija/arhitektura-in-model.md
           test -f dokumentacija/razvoj-in-odgovornosti.md
+          test -f dokumentacija/diagram-primerov-uporabe.drawio
+          node scripts/check-prototype.mjs
 
-      - name: Check prototype HTML structure
-        run: node scripts/check-prototype.mjs
+      - name: Generate Prisma Client
+        run: npm run db:generate -w @studybuddy/api
+
+      - name: Apply database migrations
+        run: npm run db:deploy -w @studybuddy/api
+
+      - name: Typecheck API and mobile app
+        run: npm run lint
+
+      - name: Run API integration tests
+        run: npm test
+
+      - name: Build API
+        run: npm run build:api
+
+      - name: Build mobile web bundle
+        run: npm run build:mobile
+
+  web:
+    name: Web, Supabase RLS and browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase
+        run: npx supabase start --exclude studio,postgres-meta,imgproxy,edge-runtime,logflare,vector,supavisor
+      - run: npm run setup:web
+      - run: npm run migrate:web
+      - run: npm run types:web
+      - run: npm run seed:web
+      - run: npm run lint -w @studybuddy/web
+      - run: npm run test:web
+      - run: npm run test:rls
+      - run: npm run build:web
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run test:e2e
+      - name: Stop Supabase
+        if: always()
+        run: npx supabase stop

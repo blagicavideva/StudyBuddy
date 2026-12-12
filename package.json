@@ -1,0 +1,37 @@
+{
+  "name": "studybuddy",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/mobile",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @studybuddy/api",
+    "dev:mobile": "npm run start -w @studybuddy/mobile",
+    "dev:tunnel": "node scripts/start-tunnel.mjs",
+    "dev:web": "npm run dev -w @studybuddy/web",
+    "build:web": "npm run build -w @studybuddy/web",
+    "test:web": "npm run test -w @studybuddy/web",
+    "test:e2e": "npm run test:e2e -w @studybuddy/web --",
+    "supabase:start": "supabase start",
+    "supabase:stop": "supabase stop",
+    "migrate:web": "supabase migration up",
+    "setup:web": "node scripts/setup-web-env.mjs",
+    "seed:web": "node scripts/seed-web.mjs",
+    "test:rls": "node scripts/verify-web-rls.mjs && node scripts/verify-groups-rls.mjs && node scripts/verify-tutors-rls.mjs",
+    "types:web": "node scripts/generate-web-types.mjs",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test -w @studybuddy/api && node --test apps/mobile/scripts/dev-api-proxy.test.cjs",
+    "build:api": "npm run build -w @studybuddy/api",
+    "build:mobile": "npm run build:web -w @studybuddy/mobile",
+    "db:up": "docker compose up -d db",
+    "db:deploy": "npm run db:deploy -w @studybuddy/api",
+    "db:migrate": "npm run db:migrate -w @studybuddy/api",
+    "db:seed": "npm run db:seed -w @studybuddy/api"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2",
+    "supabase": "3.6.0"
+  }
+}

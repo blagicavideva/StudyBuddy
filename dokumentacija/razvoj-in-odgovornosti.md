@@ -1,40 +1,70 @@
 # Razvoj in odgovornosti
 
-Razdelitev spodaj je predlog za začetno iteracijo; prilagodita jo glede na predznanje in dogovor ekipe.
+## Dogovor za spletno različico (Next.js in Supabase)
 
-## Predlagana razdelitev dela
+Po potrjenem načrtu nastaja nova aplikacija v `apps/web`. Dosedanji Expo/Express prototip ostaja ločen. Razvoj poteka po fazah; vsako fazo je treba zagnati in preveriti pred začetkom naslednje.
 
-| Področje | Odgovorni | Naloge |
-|---|---|---|
-| Mobilni odjemalec in prototip | Blagica Videva | Expo/React Native ogrodje, navigacija, zasloni, dostopnost |
-| API in podatkovna plast | Gjorgji Kamčev | Express API, Prisma, PostgreSQL, sheme in migracije |
-| Integracija in izdaja | Oba člana | Dogovor API-ja, pregled sprememb, integracijsko preverjanje in predstavitev |
+Drugemu članu ekipe so v celoti prepuščene štiri funkcionalnosti. Te niso del trenutne implementacije:
 
-## Začetni razvojni načrt
+Podrobna merila sprejema in navodila za vključitev v projekt so v [nalogah za drugega člana](naloge-drugega-clana.md).
 
-| Iteracija | Rezultat | Prioriteta |
-|---|---|---|
-| 0. Načrtovanje | Opis, scenariji, mockup, arhitektura, model, GitHub in CI | P0 |
-| 1. Osnova | Expo aplikacija, navigacija, Express strežnik, konfiguracija okolij | P0 |
-| 2. Računi in skupine | Profil, predmeti, ustvarjanje/iskanje skupin, članstvo | P0 |
-| 3. Vsebina in koledar | Objave, gradiva, vprašanja, skupni dogodki | P1 |
-| 4. Uporabnost in stabilnost | Obvestila, dostopnost, napake, dokumentacija in predstavitev | P1 |
-| 5. Razširitve | Pomodoro, tutorji, zasebna sporočila in napredne skupinske funkcije | P2 |
+| Št. | Funkcionalnost           | Obseg za drugega člana                                                     | Odvisnosti                                                             |
+| --- | ------------------------ | -------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 9   | Pomodoro                 | Nastavljivi intervali, zvok, shranjevanje sej, graf statistike             | Prijavljeni uporabnik, predmeti; `pomodoro_sessions`                   |
+| 10  | Iskanje učnega partnerja | Zahteve, algoritem ujemanja, predlogi in povabila                          | Profili, predmeti, način učenja; `study_requests`, `study_invitations` |
+| 11  | Ankete                   | Enojno/večkratno glasovanje, rok, realtime rezultati, dogodek iz rezultata | Članstvo in skupni koledar; `polls`, `poll_options`, `poll_votes`      |
+| 13  | Vprašanja in odgovori    | Objave, odgovori, sprejeti odgovor, glasovanje, oznake in iskanje          | Članstvo in predmeti; `questions`, `answers`, glasovi in oznake        |
 
+Vsaka od teh nalog vključuje zaslone v `features`, slovenske in angleške prevode, migracijo v `supabase/migrations`, RLS pravila in teste. Uporablja obstoječo Supabase sejo; ID-ja uporabnika ne zaupa iz obrazca. Skupinske vsebine so dostopne samo članom. Za migracije uporabi nov časovni žig in ne spreminjaj že uporabljenih migracij.
 
-## GitHub Issues
+## Trenutni mejnik spletne različice
 
-Začetne naloge so opisane v repozitoriju kot Issues. Vsaka naj ima jasen rezultat, odgovorno osebo in prioriteto `P0` (blokira osnovo), `P1` (naslednji obseg) ali `P2` (razširitev).
+- **Faza 1: končana in preverjena.** Registracija, potrditev e-pošte, prijava/odjava, obnova gesla, profil, avatar, predmeti ter jezik SL/EN.
+- **Faza 2: končana in preverjena.** Skupine, javni katalog, zasebna povabila s potekom, vloge in prenos lastništva, deljenje gradiv, filtri, predogledi datotek, zasebni zapiski in shranjena gradiva.
+- **Fazi 3 in 3b: končani in lokalno preverjeni.** Skupinski koledar, klepet, obvestila in opravila uporabljajo RLS.
+- **Katalog in tutorstvo: implementirano za FERI IPT UN 2026/27.** Vključuje večletni katalog, izbiro predmetov, ponudbe tutorjev, prošnje, odločanje ter idempotentno ustvarjanje zasebne skupine.
+- **Faza 4: poznejše, še nedogovorjene razširitve.** Drugi član še pokriva funkcionalnosti 9, 10, 11 in 13.
 
-1. **P0 – Potrditi MVP in uporabniške tokove** — Blagica: pregled scenarijev, mockupov in meja obsega.
-2. **P0 – Vzpostaviti ogrodje mobilne aplikacije** — Blagica: Expo, TypeScript, navigacija in zagonski zaslon.
-3. **P0 – Vzpostaviti API in podatkovni model** — Gjorgji: Express, Prisma, PostgreSQL in začetna migracija.
-4. **P0 – Implementirati profile in študijske skupine** — Oba: povezava odjemalca z API-jem in osnovna pravila članstva.
-5. **P1 – Dodati objave in gradiva** — Gjorgji: API in podatkovna shema; Blagica: zasloni in uporabniški tok.
-6. **P1 – Dodati skupni koledar** — Oba: model dogodka, pregled rokov in dodajanje termina.
-7. **P1 – Nastaviti CI za aplikacijo in API** — Gjorgji: lint, tipizacija, testi in gradnja, ko bosta modula ustvarjena.
-8. **P2 – Oceniti razširitve prototipa** — Oba: Pomodoro, tutorji, klepet in osebne funkcije po prioritetah.
+Preverjeno v zadnjem lokalnem zagonu: TypeScript in ESLint, 14 unit testov, RLS profila, skupin in tutorstva ter produkcijska gradnja. Tutor RLS test preveri vse tri letnike, izbiro študenta in tutorja iz več letnikov, zasebnost prošenj, sprejem/zavrnitev in preprečevanje podvojenih skupin. Pet brskalniških scenarijev za javne obrazce, mobilni prikaz, skupine in gradiva je uspešnih. E-poštni callback test je v tem okolju blokiran, ker obstoječi strežnik na vratih 3100 za potrditev uporablja zunanji QR naslov; za test naj bodo vrata 3100 prosta in callback nastavljen na `http://localhost:3100`. CI je nastavljen; rezultat GitHub Actions je treba preveriti po pushu.
 
-## Način dela
+Spodnja razdelitev in iteracije so evidenca dosedanjega Expo/Express prototipa.
 
-Nalogo odprite kot Issue z merili sprejema in oznako prioritete. Uporabite vejo `feature/<kratko-ime>` ali `fix/<kratko-ime>`, nato Pull Request z navedbo `Closes #<številka>`. Vsaj drugi član pregleda spremembo. Združite jo po uspešnem CI in pregledu.
+## Prispevki ekipe
+
+| Področje                                | Odgovorni      | Obseg                                                            |
+| --------------------------------------- | -------------- | ---------------------------------------------------------------- |
+| Mobilni odjemalec in uporabniški tokovi | Blagica Videva | Expo/React Native, navigacija, zasloni in dostopnost             |
+| API in podatkovna plast                 | Gjorgji Kamčev | Express API, Prisma, PostgreSQL, shema in migracije              |
+| Integracija in izdaja                   | Oba člana      | Uskladitev API-ja, pregled sprememb, preverjanje in predstavitev |
+
+Razdelitev je začetni dogovor ekipe. Pri posameznem GitHub Issue naj bo odgovorna oseba določena glede na konkretno nalogo; pregled Pull Requesta opravi še drugi član.
+
+## Načrt in trenutno stanje
+
+| Iteracija             | Rezultat                                                                       | Prioriteta | Stanje                                                                |
+| --------------------- | ------------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------- |
+| 0. Načrtovanje        | Opis, scenariji, mockupi, arhitektura, model in osnovna CI nastavitev          | P0         | Zaključeno                                                            |
+| 1. Osnova             | Expo aplikacija, navigacija, Express API in konfiguracija okolij               | P0         | Implementirano                                                        |
+| 2. Profili in skupine | Demo profil, iskanje in ustvarjanje skupin ter članstvo                        | P0         | Implementirano                                                        |
+| 3. Vsebina in koledar | Skupinske objave, vprašanja, povezave in skupni dogodki                        | P1         | Implementirano                                                        |
+| 4. Preverjanje        | API integracijski testi, TypeScript preverjanje in gradnja obeh aplikacij v CI | P1         | Nastavljeno; prvi rezultat GitHub Actions je treba preveriti po pushu |
+| 5. Nadaljnji razvoj   | Avtentikacija, zasebnost, obvestila in druge razširitve                        | P2         | Še ni implementirano                                                  |
+
+## GitHub Issues in Pull Requests
+
+GitHub Issues so evidenca konkretnih nalog: v vsakem naj bodo opis pričakovanega rezultata, merila sprejema, odgovorna oseba in prioriteta (`P0`, `P1` ali `P2`). Uporabljajte GitHub Issues kot glavni seznam opravil; ta dokument povzema načrt in stanje, ne podvaja seznama posameznih Issues.
+
+Nalogo začnite iz Issue na veji `feature/<kratko-ime>` ali `fix/<kratko-ime>`. Pull Request naj vsebuje `Closes #<številka>`. Pred združitvijo naj spremembo pregleda drugi član ekipe, CI pa mora uspešno zaključiti preverjanje in gradnjo.
+
+## Preverjanje prototipa
+
+Lokalni ukazi iz korenske mape:
+
+```powershell
+npm run lint
+npm test
+npm run build:api
+npm run build:mobile
+```
+
+Za integracijske teste je potrebna delujoča PostgreSQL baza. GitHub Actions zažene PostgreSQL kot storitev, uporabi migracije in nato izvede teste ter gradnji.

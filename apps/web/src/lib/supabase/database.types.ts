@@ -1,0 +1,1312 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      catalog_suggestions: {
+        Row: {
+          created_at: string;
+          details: string;
+          faculty_id: string | null;
+          id: string;
+          kind: string;
+          name: string;
+          program_id: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          details?: string;
+          faculty_id?: string | null;
+          id?: string;
+          kind: string;
+          name: string;
+          program_id?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          details?: string;
+          faculty_id?: string | null;
+          id?: string;
+          kind?: string;
+          name?: string;
+          program_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "catalog_suggestions_faculty_id_fkey";
+            columns: ["faculty_id"];
+            isOneToOne: false;
+            referencedRelation: "faculties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "catalog_suggestions_program_id_fkey";
+            columns: ["program_id"];
+            isOneToOne: false;
+            referencedRelation: "programs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "catalog_suggestions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      faculties: {
+        Row: {
+          code: string;
+          id: string;
+          name_en: string;
+          name_sl: string;
+          university_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          id?: string;
+          name_en: string;
+          name_sl: string;
+          university_id: string;
+        };
+        Update: {
+          code?: string;
+          id?: string;
+          name_en?: string;
+          name_sl?: string;
+          university_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "faculties_university_id_fkey";
+            columns: ["university_id"];
+            isOneToOne: false;
+            referencedRelation: "universities";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      group_events: {
+        Row: {
+          created_at: string;
+          creator_id: string;
+          description: string;
+          ends_at: string | null;
+          group_id: string;
+          id: string;
+          location: string;
+          meeting_url: string | null;
+          starts_at: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          creator_id?: string;
+          description?: string;
+          ends_at?: string | null;
+          group_id: string;
+          id?: string;
+          location?: string;
+          meeting_url?: string | null;
+          starts_at: string;
+          title: string;
+        };
+        Update: {
+          created_at?: string;
+          creator_id?: string;
+          description?: string;
+          ends_at?: string | null;
+          group_id?: string;
+          id?: string;
+          location?: string;
+          meeting_url?: string | null;
+          starts_at?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_events_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "group_events_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      group_invites: {
+        Row: {
+          code_hash: string;
+          created_at: string;
+          expires_at: string;
+          group_id: string;
+          id: string;
+          max_uses: number;
+          revoked: boolean;
+          uses: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          code_hash: string;
+          created_at?: string;
+          expires_at?: string;
+          group_id: string;
+          id?: string;
+          max_uses?: number;
+          revoked?: boolean;
+          uses?: number;
+        };
+        Update: {
+          code_hash?: string;
+          created_at?: string;
+          expires_at?: string;
+          group_id?: string;
+          id?: string;
+          max_uses?: number;
+          revoked?: boolean;
+          uses?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_invites_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      group_members: {
+        Row: {
+          group_id: string;
+          joined_at: string;
+          role: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          group_id: string;
+          joined_at?: string;
+          role?: string;
+          user_id: string;
+        };
+        Update: {
+          group_id?: string;
+          joined_at?: string;
+          role?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_members_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "group_members_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      group_messages: {
+        Row: {
+          author_id: string;
+          content: string;
+          created_at: string;
+          group_id: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string;
+          content: string;
+          created_at?: string;
+          group_id: string;
+          id?: string;
+        };
+        Update: {
+          author_id?: string;
+          content?: string;
+          created_at?: string;
+          group_id?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_messages_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "group_messages_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      group_tasks: {
+        Row: {
+          completed_at: string | null;
+          completed_by: string | null;
+          created_at: string;
+          creator_id: string;
+          description: string;
+          due_at: string | null;
+          group_id: string;
+          id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string | null;
+          completed_by?: string | null;
+          created_at?: string;
+          creator_id?: string;
+          description?: string;
+          due_at?: string | null;
+          group_id: string;
+          id?: string;
+          title: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          completed_by?: string | null;
+          created_at?: string;
+          creator_id?: string;
+          description?: string;
+          due_at?: string | null;
+          group_id?: string;
+          id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_tasks_completed_by_fkey";
+            columns: ["completed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "group_tasks_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "group_tasks_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      groups: {
+        Row: {
+          created_at: string;
+          description: string;
+          id: string;
+          meeting_mode: string;
+          members_can_manage_events: boolean;
+          name: string;
+          owner_id: string;
+          study_style: string;
+          subject_id: string;
+          visibility: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string;
+          id?: string;
+          meeting_mode?: string;
+          members_can_manage_events?: boolean;
+          name: string;
+          owner_id: string;
+          study_style?: string;
+          subject_id: string;
+          visibility?: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string;
+          id?: string;
+          meeting_mode?: string;
+          members_can_manage_events?: boolean;
+          name?: string;
+          owner_id?: string;
+          study_style?: string;
+          subject_id?: string;
+          visibility?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "groups_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "groups_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      materials: {
+        Row: {
+          author_id: string;
+          content: string;
+          created_at: string;
+          group_id: string;
+          id: string;
+          kind: string;
+          mime_type: string | null;
+          resource_url: string | null;
+          size_bytes: number | null;
+          storage_path: string | null;
+          study_year: number | null;
+          subject_id: string;
+          title: string;
+          topic: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string;
+          content?: string;
+          created_at?: string;
+          group_id: string;
+          id?: string;
+          kind: string;
+          mime_type?: string | null;
+          resource_url?: string | null;
+          size_bytes?: number | null;
+          storage_path?: string | null;
+          study_year?: number | null;
+          subject_id: string;
+          title: string;
+          topic?: string;
+        };
+        Update: {
+          author_id?: string;
+          content?: string;
+          created_at?: string;
+          group_id?: string;
+          id?: string;
+          kind?: string;
+          mime_type?: string | null;
+          resource_url?: string | null;
+          size_bytes?: number | null;
+          storage_path?: string | null;
+          study_year?: number | null;
+          subject_id?: string;
+          title?: string;
+          topic?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "materials_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "materials_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "materials_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      personal_notes: {
+        Row: {
+          content: string;
+          created_at: string;
+          id: string;
+          subject_id: string | null;
+          title: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content?: string;
+          created_at?: string;
+          id?: string;
+          subject_id?: string | null;
+          title: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          content?: string;
+          created_at?: string;
+          id?: string;
+          subject_id?: string | null;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "personal_notes_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "personal_notes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          avatar_path: string | null;
+          created_at: string;
+          display_name: string;
+          faculty_id: string | null;
+          id: string;
+          locale: string;
+          program_id: string | null;
+          study_track: string | null;
+          study_year: number | null;
+          timezone: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_path?: string | null;
+          created_at?: string;
+          display_name: string;
+          faculty_id?: string | null;
+          id: string;
+          locale?: string;
+          program_id?: string | null;
+          study_track?: string | null;
+          study_year?: number | null;
+          timezone?: string;
+          updated_at?: string;
+        };
+        Update: {
+          avatar_path?: string | null;
+          created_at?: string;
+          display_name?: string;
+          faculty_id?: string | null;
+          id?: string;
+          locale?: string;
+          program_id?: string | null;
+          study_track?: string | null;
+          study_year?: number | null;
+          timezone?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profiles_faculty_id_fkey";
+            columns: ["faculty_id"];
+            isOneToOne: false;
+            referencedRelation: "faculties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "profiles_program_id_faculty_id_fkey";
+            columns: ["program_id", "faculty_id"];
+            isOneToOne: false;
+            referencedRelation: "programs";
+            referencedColumns: ["id", "faculty_id"];
+          },
+        ];
+      };
+      program_subjects: {
+        Row: {
+          academic_year: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          program_id: string;
+          semester: string;
+          source_updated_at: string;
+          source_url: string;
+          study_year: number;
+          subject_id: string;
+          track_code: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          academic_year: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          program_id: string;
+          semester: string;
+          source_updated_at: string;
+          source_url: string;
+          study_year: number;
+          subject_id: string;
+          track_code?: string | null;
+        };
+        Update: {
+          academic_year?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          program_id?: string;
+          semester?: string;
+          source_updated_at?: string;
+          source_url?: string;
+          study_year?: number;
+          subject_id?: string;
+          track_code?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "program_subjects_program_id_fkey";
+            columns: ["program_id"];
+            isOneToOne: false;
+            referencedRelation: "programs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "program_subjects_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      programs: {
+        Row: {
+          code: string | null;
+          faculty_id: string;
+          id: string;
+          level: number | null;
+          name_en: string;
+          name_sl: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code?: string | null;
+          faculty_id: string;
+          id?: string;
+          level?: number | null;
+          name_en: string;
+          name_sl: string;
+        };
+        Update: {
+          code?: string | null;
+          faculty_id?: string;
+          id?: string;
+          level?: number | null;
+          name_en?: string;
+          name_sl?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "programs_faculty_id_fkey";
+            columns: ["faculty_id"];
+            isOneToOne: false;
+            referencedRelation: "faculties";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      saved_materials: {
+        Row: {
+          created_at: string;
+          material_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          material_id: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          material_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "saved_materials_material_id_fkey";
+            columns: ["material_id"];
+            isOneToOne: false;
+            referencedRelation: "materials";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saved_materials_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      study_preferences: {
+        Row: {
+          meeting_mode: string;
+          study_style: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          meeting_mode?: string;
+          study_style?: string;
+          user_id: string;
+        };
+        Update: {
+          meeting_mode?: string;
+          study_style?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "study_preferences_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      subjects: {
+        Row: {
+          code: string | null;
+          faculty_id: string;
+          id: string;
+          name_en: string;
+          name_sl: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code?: string | null;
+          faculty_id: string;
+          id?: string;
+          name_en: string;
+          name_sl: string;
+        };
+        Update: {
+          code?: string | null;
+          faculty_id?: string;
+          id?: string;
+          name_en?: string;
+          name_sl?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "subjects_faculty_id_fkey";
+            columns: ["faculty_id"];
+            isOneToOne: false;
+            referencedRelation: "faculties";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      tutor_profiles: {
+        Row: {
+          availability: string;
+          bio: string;
+          created_at: string;
+          experience: string;
+          is_active: boolean;
+          meeting_mode: string;
+          program_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          availability?: string;
+          bio?: string;
+          created_at?: string;
+          experience?: string;
+          is_active?: boolean;
+          meeting_mode?: string;
+          program_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          availability?: string;
+          bio?: string;
+          created_at?: string;
+          experience?: string;
+          is_active?: boolean;
+          meeting_mode?: string;
+          program_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tutor_profiles_program_id_fkey";
+            columns: ["program_id"];
+            isOneToOne: false;
+            referencedRelation: "programs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tutor_profiles_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      tutor_subjects: {
+        Row: {
+          created_at: string;
+          program_subject_id: string;
+          tutor_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          program_subject_id: string;
+          tutor_id: string;
+        };
+        Update: {
+          created_at?: string;
+          program_subject_id?: string;
+          tutor_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tutor_subjects_program_subject_id_fkey";
+            columns: ["program_subject_id"];
+            isOneToOne: false;
+            referencedRelation: "program_subjects";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tutor_subjects_tutor_id_fkey";
+            columns: ["tutor_id"];
+            isOneToOne: false;
+            referencedRelation: "tutor_profiles";
+            referencedColumns: ["user_id"];
+          },
+        ];
+      };
+      tutoring_requests: {
+        Row: {
+          created_at: string;
+          group_id: string | null;
+          id: string;
+          message: string;
+          program_subject_id: string;
+          proposed_at: string;
+          status: string;
+          student_id: string;
+          tutor_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          group_id?: string | null;
+          id?: string;
+          message: string;
+          program_subject_id: string;
+          proposed_at: string;
+          status?: string;
+          student_id: string;
+          tutor_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          group_id?: string | null;
+          id?: string;
+          message?: string;
+          program_subject_id?: string;
+          proposed_at?: string;
+          status?: string;
+          student_id?: string;
+          tutor_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tutoring_requests_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: true;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tutoring_requests_program_subject_id_fkey";
+            columns: ["program_subject_id"];
+            isOneToOne: false;
+            referencedRelation: "program_subjects";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tutoring_requests_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tutoring_requests_tutor_id_fkey";
+            columns: ["tutor_id"];
+            isOneToOne: false;
+            referencedRelation: "tutor_profiles";
+            referencedColumns: ["user_id"];
+          },
+        ];
+      };
+      universities: {
+        Row: {
+          code: string;
+          created_at: string;
+          id: string;
+          name_en: string;
+          name_sl: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          id?: string;
+          name_en: string;
+          name_sl: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          id?: string;
+          name_en?: string;
+          name_sl?: string;
+        };
+        Relationships: [];
+      };
+      user_notifications: {
+        Row: {
+          body: string;
+          created_at: string;
+          group_id: string | null;
+          href: string;
+          id: string;
+          kind: string;
+          read_at: string | null;
+          title: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string;
+          created_at?: string;
+          group_id?: string | null;
+          href: string;
+          id?: string;
+          kind: string;
+          read_at?: string | null;
+          title: string;
+          user_id?: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          group_id?: string | null;
+          href?: string;
+          id?: string;
+          kind?: string;
+          read_at?: string | null;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_notifications_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "user_notifications_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      user_subjects: {
+        Row: {
+          purpose: string;
+          subject_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          purpose?: string;
+          subject_id: string;
+          user_id: string;
+        };
+        Update: {
+          purpose?: string;
+          subject_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_subjects_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "user_subjects_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      create_group_invite: {
+        Args: { p_group_id: string };
+        Returns: {
+          code: string;
+          expires_at: string;
+          invite_id: string;
+        }[];
+      };
+      create_study_group: {
+        Args: {
+          p_description?: string;
+          p_meeting_mode?: string;
+          p_name: string;
+          p_study_style?: string;
+          p_subject_id: string;
+          p_visibility?: string;
+        };
+        Returns: string;
+      };
+      deactivate_tutor_profile: { Args: Record<PropertyKey, never>; Returns: undefined };
+      discover_groups: {
+        Args: { p_group_id?: string; p_query?: string; p_subject_id?: string };
+        Returns: {
+          description: string;
+          id: string;
+          member_count: number;
+          my_role: string;
+          name: string;
+          subject_en: string;
+          subject_id: string;
+          subject_sl: string;
+          visibility: string;
+        }[];
+      };
+      discover_tutors: {
+        Args: {
+          p_faculty_id?: string;
+          p_meeting_mode?: string;
+          p_program_id?: string;
+          p_study_year?: number;
+          p_subject_id?: string;
+        };
+        Returns: {
+          availability: string;
+          bio: string;
+          display_name: string;
+          experience: string;
+          kind: string;
+          meeting_mode: string;
+          program_id: string;
+          program_name_en: string;
+          program_name_sl: string;
+          program_subject_id: string;
+          semester: string;
+          study_year: number;
+          subject_id: string;
+          subject_name_en: string;
+          subject_name_sl: string;
+          track_code: string;
+          tutor_id: string;
+        }[];
+      };
+      group_member_cards: {
+        Args: { p_group_id: string };
+        Returns: {
+          display_name: string;
+          joined_at: string;
+          role: string;
+          user_id: string;
+        }[];
+      };
+      join_study_group: { Args: { p_code?: string; p_group_id?: string }; Returns: string };
+      leave_study_group: { Args: { p_group_id: string }; Returns: undefined };
+      manage_group_member: {
+        Args: { p_action: string; p_group_id: string; p_user_id: string };
+        Returns: undefined;
+      };
+      my_tutoring_requests: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          group_id: string;
+          id: string;
+          message: string;
+          proposed_at: string;
+          semester: string;
+          status: string;
+          student_id: string;
+          student_name: string;
+          study_year: number;
+          subject_id: string;
+          subject_name_en: string;
+          subject_name_sl: string;
+          tutor_id: string;
+          tutor_name: string;
+        }[];
+      };
+      notify_group: {
+        Args: {
+          p_actor?: string;
+          p_body: string;
+          p_group_id: string;
+          p_href: string;
+          p_kind: string;
+          p_title: string;
+        };
+        Returns: undefined;
+      };
+      respond_tutoring_request: {
+        Args: { p_accept: boolean; p_request_id: string };
+        Returns: string;
+      };
+      revoke_group_invite: { Args: { p_invite_id: string }; Returns: undefined };
+      save_student_subject_purposes: { Args: { p_subjects: Json }; Returns: undefined };
+      save_tutor_profile: {
+        Args: {
+          p_availability: string;
+          p_bio: string;
+          p_experience: string;
+          p_is_active: boolean;
+          p_meeting_mode: string;
+          p_offer_ids: string[];
+          p_program_id: string;
+        };
+        Returns: undefined;
+      };
+      set_group_task_completion: {
+        Args: { p_completed: boolean; p_task_id: string };
+        Returns: undefined;
+      };
+      submit_tutoring_request: {
+        Args: {
+          p_message: string;
+          p_program_subject_id: string;
+          p_proposed_at: string;
+          p_tutor_id: string;
+        };
+        Returns: string;
+      };
+      transfer_group: { Args: { p_group_id: string; p_user_id: string }; Returns: undefined };
+      update_student_profile: {
+        Args: {
+          p_display_name: string;
+          p_faculty_id?: string;
+          p_meeting_mode?: string;
+          p_program_id?: string;
+          p_study_style?: string;
+          p_study_year?: number;
+          p_subject_ids?: string[];
+        };
+        Returns: undefined;
+      };
+      update_student_profile_v2: {
+        Args: {
+          p_display_name: string;
+          p_faculty_id?: string;
+          p_meeting_mode?: string;
+          p_program_id?: string;
+          p_study_style?: string;
+          p_study_track?: string;
+          p_study_year?: number;
+          p_subjects?: Json;
+        };
+        Returns: undefined;
+      };
+      update_study_group: {
+        Args: {
+          p_description: string;
+          p_group_id: string;
+          p_meeting_mode: string;
+          p_members_can_manage_events: boolean;
+          p_name: string;
+          p_study_style: string;
+          p_visibility: string;
+        };
+        Returns: undefined;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const;

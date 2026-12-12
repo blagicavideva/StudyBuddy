@@ -1,0 +1,17 @@
+node_modules/
+**/node_modules/
+.env
+apps/*/.env
+.expo/
+apps/mobile/dist/
+apps/api/dist/
+apps/api/src/generated/prisma/
+*.log
+.env.local
+.env.*.local
+.next/
+*.tsbuildinfo
+playwright-report/
+test-results/
+supabase/.temp/
+supabase/.branches/
