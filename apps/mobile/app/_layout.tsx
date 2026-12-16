@@ -1,14 +1,10 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { colors } from "../lib/theme";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export default function RootLayout() {
-  return <>
+  return <SafeAreaProvider>
     <StatusBar style="dark" />
-    <Stack screenOptions={{ headerStyle: { backgroundColor: colors.paper }, headerTintColor: colors.ink, headerTitleStyle: { fontWeight: "700" }, contentStyle: { backgroundColor: colors.paper } }}>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="groups/new" options={{ title: "Nova skupina", presentation: "modal" }} />
-      <Stack.Screen name="groups/[id]" options={{ title: "Skupina" }} />
-    </Stack>
-  </>;
+    <Stack screenOptions={{ headerShown: false }} />
+  </SafeAreaProvider>;
 }

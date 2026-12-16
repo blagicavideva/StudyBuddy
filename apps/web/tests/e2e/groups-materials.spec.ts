@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
+import { downloadBridge } from "../../../mobile/lib/web-download-bridge";
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!);
 type TestUser = { id: string; email: string };
 let owner: TestUser, member: TestUser;
@@ -79,6 +80,55 @@ function pdfFixture() {
   return Buffer.from(text);
 }
 
+test("messages, events and a restored login work for two real authenticated users", async ({ page, browser, baseURL }) => {
+  test.setTimeout(150000);
+  const group = await createGroup(page);
+  await page.getByRole("button", { name: "Ustvari povabilo", exact: true }).click();
+  const code = await page.getByLabel("Povabilna koda", { exact: true }).inputValue();
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 } });
+  try {
+    const other = await context.newPage();
+    await login(other, member, `/sl/join?code=${code}`);
+    await other.getByRole("button", { name: "Pridruži se", exact: true }).click();
+    await expect(other).toHaveURL(new RegExp(`/sl/groups/${group.id}$`));
+
+    await page.getByRole("button", { name: "Klepet", exact: true }).click();
+    await page.getByPlaceholder("Napiši sporočilo …", { exact: true }).fill("Sporočilo za drugega člana.");
+    await page.getByRole("button", { name: "Pošlji", exact: true }).click();
+    await expect(page.getByText("Sporočilo za drugega člana.", { exact: true })).toBeVisible();
+    await other.reload();
+    await other.getByRole("button", { name: "Klepet", exact: true }).click();
+    await expect(other.getByText("Sporočilo za drugega člana.", { exact: true })).toBeVisible();
+    await other.getByPlaceholder("Napiši sporočilo …", { exact: true }).fill("Odgovor iz mobilnega pogleda.");
+    await other.getByRole("button", { name: "Pošlji", exact: true }).click();
+    await expect(other.getByText("Odgovor iz mobilnega pogleda.", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Koledar", exact: true }).click();
+    const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Shrani termin", exact: true }) });
+    const date = new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 16);
+    await form.getByPlaceholder("Naslov", { exact: true }).fill("Skupno učenje prototipa");
+    await form.getByLabel("Začetek", { exact: true }).fill(date);
+    await form.getByPlaceholder("Lokacija", { exact: true }).fill("Knjižnica");
+    await form.getByRole("button", { name: "Shrani termin", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Skupno učenje prototipa", exact: true })).toBeVisible();
+    await other.reload();
+    await expect(other.getByRole("heading", { name: "Skupno učenje prototipa", exact: true })).toBeVisible();
+    await expect(other.getByRole("button", { name: "Shrani termin", exact: true })).toHaveCount(0);
+
+    const restored = await browser.newContext({ baseURL, storageState: await context.storageState() });
+    try {
+      const restoredPage = await restored.newPage();
+      await restoredPage.goto(`/sl/groups/${group.id}`);
+      await expect(restoredPage.getByRole("heading", { name: group.name, exact: true })).toBeVisible();
+      await restoredPage.goto("/sl/settings");
+      await restoredPage.getByRole("main").getByRole("button", { name: "Odjava", exact: true }).click();
+      await expect(restoredPage).toHaveURL(/\/sl\/login/);
+      await restoredPage.goto("/sl/profile");
+      await expect(restoredPage).toHaveURL(/\/sl\/login/);
+    } finally { await restored.close(); }
+  } finally { await context.close(); }
+});
+
 test("join a private group through an invitation after signing in", async ({
   page,
   browser,
@@ -147,8 +197,21 @@ test("publish and preview a PDF, filter materials and save to a private library"
   expect(response.headers()["content-type"]).toContain("application/pdf");
   expect((await response.body()).toString().startsWith("%PDF-")).toBe(true);
   await expect(page.locator("iframe")).toBeVisible();
-  await page.waitForLoadState("networkidle");
+  // The dev server keeps a live connection open; the PDF response was checked above.
   await page.screenshot({ path: test.info().outputPath("pdf-preview.png"), fullPage: true });
+  // Exercise the same authenticated download script used by the Expo wrapper.
+  // Device-specific saving/sharing still needs a physical-phone check.
+  await page.evaluate(() => {
+    Reflect.set(window, "ReactNativeWebView", {
+      postMessage(data: string) { Reflect.set(window, "__nativeDownload", JSON.parse(data)); },
+    });
+  });
+  await page.evaluate(downloadBridge(new URL(baseURL!).origin));
+  await page.getByRole("link", { name: "Prenesi", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, "__nativeDownload")?.type)).toBe("file");
+  const nativeDownload = await page.evaluate(() => Reflect.get(window, "__nativeDownload")) as { mime: string; base64: string };
+  expect(nativeDownload.mime).toBe("application/pdf");
+  expect(Buffer.from(nativeDownload.base64, "base64")).toEqual(pdfFixture());
   const invalidFile = await page.request.post("/api/materials", {
     multipart: {
       groupId: group.id,

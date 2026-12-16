@@ -54,6 +54,7 @@ test("register, confirm email, edit profile, switch language and reset password"
   request,
 }) => {
   test.setTimeout(150000);
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/sl/profile");
   await expect(page).toHaveURL(/\/sl\/login/);
   await page.goto("/sl/register");
@@ -66,17 +67,22 @@ test("register, confirm email, edit profile, switch language and reset password"
   await page.getByLabel("Geslo", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Ustvari račun", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Preveri svoj e-poštni predal");
-  await page.goto(await emailLink(request, "signup"));
+  const confirmation = await emailLink(request, "signup");
+  expect(new URL(confirmation).searchParams.get("redirect_to")).toContain("/auth/callback");
+  await page.goto(confirmation);
   await expect(page).toHaveURL(/\/sl\/dashboard/, { timeout: 30000 });
   await expect(page.getByRole("heading", { name: "Živjo, Testna!" })).toBeVisible();
+  await page.goto("/sl/groups");
+  await expect(page.locator('a[href^="/sl/groups/"]:not([href="/sl/groups/new"])')).toHaveCount(0);
   await page.goto("/sl/profile");
   await page
     .getByLabel("Fakulteta", { exact: true })
     .selectOption("10000000-0000-4000-8000-000000000001");
   await page
-    .getByLabel("Smer študija", { exact: true })
+    .getByLabel("Študijski program", { exact: true })
     .selectOption("20000000-0000-4000-8000-000000000001");
   await page.getByLabel("Letnik", { exact: true }).selectOption("3");
+  await page.locator("details").filter({ has: page.getByLabel("Reševanje problemov s programiranjem", { exact: true }) }).locator("summary").click();
   await page.getByLabel("Reševanje problemov s programiranjem", { exact: true }).check();
   await page.getByRole("button", { name: "Shrani spremembe" }).click();
   await expect(page.getByRole("status")).toHaveText("Profil je shranjen.");
@@ -107,4 +113,10 @@ test("register, confirm email, edit profile, switch language and reset password"
   await page.getByLabel("New password", { exact: true }).fill("ChangedTest123!");
   await page.getByRole("button", { name: "Save new password", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Your password has been updated");
+  await page.goto("/en/settings");
+  await page.getByRole("main").getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Password", { exact: true }).fill("ChangedTest123!");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/dashboard/);
 });

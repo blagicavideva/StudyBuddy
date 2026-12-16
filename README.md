@@ -1,5 +1,14 @@
 # StudyBuddy
 
+## Ista aplikacija v brskalniku in Expo Go
+
+`apps/web` je celotna aplikacija. `apps/mobile` je zdaj samo Expo WebView ovoj,
+ki odpre ta isti spletni vmesnik; ločeni mobilni zasloni so odstranjeni.
+Registracija, prijava in vse funkcije ostanejo v `apps/web`, brez samodejne demo prijave.
+Za trenutni lokalni prototip glej [navodila za zagon](apps/web/LOCAL_PROTOTYPE.md)
+in [Expo Go ovoj](apps/mobile/REAL_LOGIN.md). Spodnja arhivska navodila za demo
+Expo/Express prototip ne veljajo za ta novi način zagona.
+
 ## Nova spletna aplikacija
 
 Nova različica nastaja v `apps/web`: Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Supabase in next-intl. Na telefonu ali iPadu se odpre v brskalniku. Slovenščina je privzeti jezik, angleščina je na voljo v nastavitvah.
