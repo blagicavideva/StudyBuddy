@@ -21,7 +21,7 @@ npm run seed:web
 npm run dev:web
 ```
 
-Aplikacija: **http://localhost:3100**. Prvi zagon Supabase prenese Dockerjeve slike in zato lahko traja dlje. Konfiguracija CLI v3 je v `supabase/config.jsonc`, migracije v `supabase/migrations`, šifranti v `supabase/seed.sql`.
+Aplikacija: **http://localhost:3100**. Prvi zagon Supabase prenese Dockerjeve slike in zato lahko traja dlje. Konfiguracija CLI v3 je v `supabase/config.jsonc`, migracije v `supabase/migrations`, šifranti so vključeni v migracije (pred uporabo v povezavah).
 
 `setup:web` iz lokalnega Supabase prebere ključe in jih zapiše v ignorirano datoteko `apps/web/.env.local`. Za ročno konfiguracijo uporabi `apps/web/.env.example`:
 
@@ -91,7 +91,7 @@ apps/web/src/lib/supabase   strežniški in brskalniški odjemalci
 apps/web/messages           sl.json in en.json
 apps/web/tests              Vitest in Playwright
 supabase/migrations        shema baze in RLS
-supabase/seed.sql          demo fakultete, smeri in predmeti
+supabase/seed.sql          mesto za dodatne lokalne testne podatke
 scripts                    lokalni zagon, demo uporabniki in RLS preverjanje
 ```
 
