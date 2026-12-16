@@ -40,7 +40,7 @@ const demoGroups = [
     subject_id: "30000000-0000-4000-8000-000000000001",
     name: "Programiranje – skupaj do kolokvija",
     description: "Rešujemo vaje, delimo zapiske in se dogovorimo za skupno učenje.",
-    visibility: "public",
+    visibility: "private",
   },
   {
     id: "40000000-0000-4000-8000-000000000002",
@@ -48,7 +48,7 @@ const demoGroups = [
     subject_id: "30000000-0000-4000-8000-000000000002",
     name: "Podatkovne baze",
     description: "SQL, modeli in priprava na izpit.",
-    visibility: "public",
+    visibility: "private",
   },
   {
     id: "40000000-0000-4000-8000-000000000003",

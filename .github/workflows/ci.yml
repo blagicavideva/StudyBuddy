@@ -85,7 +85,7 @@ jobs:
       - run: npm run setup:web
       - run: npm run migrate:web
       - run: npm run types:web
-      - run: npm run seed:web
+      # Tests create and clean up their own accounts and content; no demo seed.
       - run: npm run lint -w @studybuddy/web
       - run: npm run test:web
       - run: npm run test:rls
