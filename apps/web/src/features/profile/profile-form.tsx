@@ -1,5 +1,5 @@
 "use client";
-import { ClientForm } from "@/components/client-form";
+import { ClientForm, useHydrated } from "@/components/client-form";
 import { useState } from "react";
 import { useActionState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -35,6 +35,7 @@ export function ProfileForm({
     v = useTranslations("Validation");
   const locale = useLocale();
   const router = useRouter();
+  const hydrated = useHydrated();
   const [suggestion,suggestAction,suggestPending]=useActionState(submitCatalogSuggestion,{} as {error?:string;success?:boolean});
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -83,7 +84,7 @@ export function ProfileForm({
             id="avatar"
             type="file"
             accept="image/png,image/jpeg,image/webp"
-            disabled={uploading}
+            disabled={!hydrated || uploading}
             onChange={async (event) => {
               const file = event.target.files?.[0];
               if (!file) return;

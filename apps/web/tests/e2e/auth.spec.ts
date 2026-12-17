@@ -92,7 +92,13 @@ test("register, confirm email, edit profile, switch language and reset password"
   await page.reload();
   await expect(page.getByLabel("Letnik", { exact: true })).toHaveValue("3");
   await expect(page.getByLabel("Reševanje problemov s programiranjem", { exact: true })).toBeChecked();
-  await page.getByLabel("Naloži sliko").setInputFiles({
+  const avatarInput = page.getByLabel("Naloži sliko");
+  // setInputFiles does not wait for enabled controls. Wait for the upload
+  // handler to be hydrated instead of changing an inert server-rendered input.
+  await expect(avatarInput).toBeEnabled();
+  const avatarUploaded = page.waitForResponse(response =>
+    new URL(response.url()).pathname === "/api/avatar" && response.request().method() === "POST");
+  await avatarInput.setInputFiles({
     name: "avatar.png",
     mimeType: "image/png",
     buffer: Buffer.from(
@@ -100,7 +106,12 @@ test("register, confirm email, edit profile, switch language and reset password"
       "base64",
     ),
   });
+  const avatarResponse = await avatarUploaded;
+  expect(avatarResponse.status(), await avatarResponse.text()).toBe(200);
   await expect(page.getByRole("status")).toHaveText("Profilna slika je shranjena.");
+  const storedAvatar = await page.request.get("/api/avatar");
+  expect(storedAvatar.status()).toBe(200);
+  expect(storedAvatar.headers()["content-type"]).toBe("image/png");
   await page.goto("/sl/settings");
   await page.getByLabel("Jezik aplikacije").selectOption("en");
   await expect(page).toHaveURL(/\/en\/settings/);
