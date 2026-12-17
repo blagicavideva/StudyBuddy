@@ -31,6 +31,9 @@ async function emailLink(request: APIRequestContext, kind: "signup" | "recovery"
       { timeout: 30000 },
     )
     .toBe(true);
+  // Catch a developer LAN URL before navigation times out on the CI runner.
+  expect(new URL(link).origin, "Auth email must use the configured Supabase origin")
+    .toBe(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin);
   return link;
 }
 

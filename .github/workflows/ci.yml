@@ -80,6 +80,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check CI Auth configuration
+        run: node --test scripts/configure-ci-supabase.test.mjs
+      - name: Configure Supabase Auth for the CI runner
+        run: node scripts/configure-ci-supabase.mjs
       - name: Start local Supabase
         run: npx supabase start --exclude studio,postgres-meta,imgproxy,edge-runtime,logflare,vector,supavisor
       - run: npm run setup:web
@@ -94,6 +98,13 @@ jobs:
         run: npx playwright install --with-deps chromium
         working-directory: apps/web
       - run: npm run test:e2e
+      - name: Upload browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-results
+          path: apps/web/test-results/
+          retention-days: 7
       - name: Stop Supabase
         if: always()
         run: npx supabase stop

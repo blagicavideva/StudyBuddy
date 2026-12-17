@@ -186,8 +186,12 @@ test("publish and preview a PDF, filter materials and save to a private library"
   await form
     .getByLabel("Datoteka", { exact: true })
     .setInputFiles({ name: "notes.pdf", mimeType: "application/pdf", buffer: pdfFixture() });
+  const uploaded = page.waitForResponse(response =>
+    new URL(response.url()).pathname === "/api/materials" && response.request().method() === "POST");
   await form.getByRole("button", { name: "Naloži datoteko", exact: true }).click();
-  await expect(page).toHaveURL(/\/sl\/materials\/[a-f0-9-]{36}$/);
+  expect((await uploaded).status()).toBe(201);
+  // A fresh dev server compiles the material page on its first visit.
+  await expect(page).toHaveURL(/\/sl\/materials\/[a-f0-9-]{36}$/, { timeout: 30000 });
   const id = new URL(page.url()).pathname.split("/").at(-1)!;
   await expect(
     page.getByRole("heading", { name: "Priprava na kolokvij PDF", exact: true }),
