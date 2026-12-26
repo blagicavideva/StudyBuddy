@@ -93,22 +93,22 @@ test("messages, events and a restored login work for two real authenticated user
     await expect(other).toHaveURL(new RegExp(`/sl/groups/${group.id}$`));
 
     await page.getByRole("button", { name: "Klepet", exact: true }).click();
-    await page.getByPlaceholder("Napiši sporočilo …", { exact: true }).fill("Sporočilo za drugega člana.");
+    await page.getByLabel("Sporočilo", { exact: true }).fill("Sporočilo za drugega člana.");
     await page.getByRole("button", { name: "Pošlji", exact: true }).click();
     await expect(page.getByText("Sporočilo za drugega člana.", { exact: true })).toBeVisible();
     await other.reload();
     await other.getByRole("button", { name: "Klepet", exact: true }).click();
     await expect(other.getByText("Sporočilo za drugega člana.", { exact: true })).toBeVisible();
-    await other.getByPlaceholder("Napiši sporočilo …", { exact: true }).fill("Odgovor iz mobilnega pogleda.");
+    await other.getByLabel("Sporočilo", { exact: true }).fill("Odgovor iz mobilnega pogleda.");
     await other.getByRole("button", { name: "Pošlji", exact: true }).click();
     await expect(other.getByText("Odgovor iz mobilnega pogleda.", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Koledar", exact: true }).click();
     const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Shrani termin", exact: true }) });
     const date = new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 16);
-    await form.getByPlaceholder("Naslov", { exact: true }).fill("Skupno učenje prototipa");
+    await form.getByLabel("Naslov", { exact: true }).fill("Skupno učenje prototipa");
     await form.getByLabel("Začetek", { exact: true }).fill(date);
-    await form.getByPlaceholder("Lokacija", { exact: true }).fill("Knjižnica");
+    await form.getByLabel("Lokacija", { exact: true }).fill("Knjižnica");
     await form.getByRole("button", { name: "Shrani termin", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Skupno učenje prototipa", exact: true })).toBeVisible();
     await other.reload();

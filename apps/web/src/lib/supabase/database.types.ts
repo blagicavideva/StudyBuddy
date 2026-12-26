@@ -1166,6 +1166,95 @@ export type Database = {
           },
         ];
       };
+      study_invitations: {
+        Row: {
+          created_at: string;
+          ends_at: string;
+          group_id: string | null;
+          id: string;
+          recipient_id: string;
+          request_id: string;
+          sender_id: string;
+          source_request_id: string;
+          starts_at: string;
+          status: string;
+          subject_id: string;
+          topic: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          ends_at: string;
+          group_id?: string | null;
+          id?: string;
+          recipient_id: string;
+          request_id: string;
+          sender_id: string;
+          source_request_id: string;
+          starts_at: string;
+          status?: string;
+          subject_id: string;
+          topic: string;
+        };
+        Update: {
+          created_at?: string;
+          ends_at?: string;
+          group_id?: string | null;
+          id?: string;
+          recipient_id?: string;
+          request_id?: string;
+          sender_id?: string;
+          source_request_id?: string;
+          starts_at?: string;
+          status?: string;
+          subject_id?: string;
+          topic?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "study_invitations_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "study_invitations_recipient_id_fkey";
+            columns: ["recipient_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "study_invitations_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "study_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "study_invitations_sender_id_fkey";
+            columns: ["sender_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "study_invitations_source_request_id_fkey";
+            columns: ["source_request_id"];
+            isOneToOne: false;
+            referencedRelation: "study_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "study_invitations_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       study_preferences: {
         Row: {
           meeting_mode: string;
@@ -1188,6 +1277,61 @@ export type Database = {
             foreignKeyName: "study_preferences_user_id_fkey";
             columns: ["user_id"];
             isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      study_requests: {
+        Row: {
+          created_at: string;
+          ends_at: string;
+          id: string;
+          meeting_mode: string;
+          starts_at: string;
+          status: string;
+          study_style: string;
+          subject_id: string;
+          topic: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          ends_at: string;
+          id?: string;
+          meeting_mode: string;
+          starts_at: string;
+          status?: string;
+          study_style: string;
+          subject_id: string;
+          topic: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          ends_at?: string;
+          id?: string;
+          meeting_mode?: string;
+          starts_at?: string;
+          status?: string;
+          study_style?: string;
+          subject_id?: string;
+          topic?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "study_requests_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "study_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
@@ -1524,6 +1668,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      close_study_request: { Args: { p_id: string }; Returns: undefined };
       create_group_invite: {
         Args: { p_group_id: string };
         Returns: {
@@ -1556,6 +1701,21 @@ export type Database = {
           subject_id: string;
           subject_sl: string;
           visibility: string;
+        }[];
+      };
+      discover_study_partners: {
+        Args: { p_source: string };
+        Returns: {
+          display_name: string;
+          ends_at: string;
+          invitation_status: string;
+          meeting_mode: string;
+          overlap_seconds: number;
+          request_id: string;
+          score: number;
+          starts_at: string;
+          study_style: string;
+          topic: string;
         }[];
       };
       discover_tutors: {
@@ -1605,6 +1765,21 @@ export type Database = {
         Args: { p_action: string; p_group_id: string; p_user_id: string };
         Returns: undefined;
       };
+      my_study_invitations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          direction: string;
+          ends_at: string;
+          group_id: string;
+          id: string;
+          other_name: string;
+          starts_at: string;
+          status: string;
+          subject_en: string;
+          subject_sl: string;
+          topic: string;
+        }[];
+      };
       my_tutoring_requests: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1643,6 +1818,7 @@ export type Database = {
           seconds: number;
         }[];
       };
+      respond_study_invitation: { Args: { p_accept: boolean; p_id: string }; Returns: string };
       respond_tutoring_request: {
         Args: { p_accept: boolean; p_request_id: string };
         Returns: string;
@@ -1662,6 +1838,18 @@ export type Database = {
         Returns: undefined;
       };
       save_student_subject_purposes: { Args: { p_subjects: Json }; Returns: undefined };
+      save_study_request: {
+        Args: {
+          p_end: string;
+          p_id: string;
+          p_meeting: string;
+          p_start: string;
+          p_style: string;
+          p_subject: string;
+          p_topic: string;
+        };
+        Returns: string;
+      };
       save_tutor_profile: {
         Args: {
           p_availability: string;
@@ -1674,6 +1862,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      send_study_invitation: { Args: { p_request: string; p_source: string }; Returns: string };
       set_group_task_completion: {
         Args: { p_completed: boolean; p_task_id: string };
         Returns: undefined;

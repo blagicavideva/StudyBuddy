@@ -36,7 +36,6 @@ test("Pomodoro survives reloads, excludes pauses and breaks, and saves private s
 }) => {
   test.setTimeout(120000);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.clock.install({ time: new Date() });
   await page.goto("/sl/login");
   await page.getByLabel("E-pošta", { exact: true }).fill(email);
   await page.getByLabel("Geslo", { exact: true }).fill(password);
@@ -53,27 +52,35 @@ test("Pomodoro survives reloads, excludes pauses and breaks, and saves private s
   await page.getByRole("button", { name: "Shrani nastavitve", exact: true }).click();
   await expect(page.getByText("Nastavitve so shranjene.", { exact: true })).toBeVisible();
   await page.getByLabel("Predmet", { exact: true }).selectOption(subjectId, { timeout: 10000 });
+  // Keep browser timers running for hydration while controlling Date.now().
+  // CI load must not consume extra seconds between test actions.
+  let clockNow = await page.evaluate(() => Date.now());
+  await page.clock.setFixedTime(clockNow);
+  const advance = async (ms: number) => {
+    clockNow += ms;
+    await page.clock.setFixedTime(clockNow);
+  };
   await page.getByRole("button", { name: "Začni učenje", exact: true }).click();
-  await page.clock.fastForward(10000);
+  await advance(10000);
   await expect(timer).toHaveText("00:50");
   await page.reload();
   await expect(timer).toHaveText("00:50");
-  await page.clock.fastForward(10000);
+  await advance(10000);
   await page.getByRole("button", { name: "Premor", exact: true }).click();
   await expect(timer).toHaveText("00:40");
-  await page.clock.fastForward(300000);
+  await advance(300000);
   await page.reload();
   await expect(timer).toHaveText("00:40");
   await page.getByRole("button", { name: "Nadaljuj", exact: true }).click();
-  await page.clock.fastForward(40000);
+  await advance(40000);
   await expect(page.getByText(/Učni cikel je končan!/)).toBeVisible();
   await expect(page.getByTestId("completed-cycles")).toHaveText("1");
   await page.getByRole("button", { name: "Začni odmor", exact: true }).click();
-  await page.clock.fastForward(60000);
+  await advance(60000);
   await expect(page.getByText(/Odmor je končan!/)).toBeVisible();
   await expect(page.getByTestId("completed-cycles")).toHaveText("1");
   await page.getByRole("button", { name: "Začni učenje", exact: true }).click();
-  await page.clock.fastForward(10000);
+  await advance(10000);
   await page.getByRole("button", { name: "Ponastavi", exact: true }).click();
   await expect
     .poll(async () => {

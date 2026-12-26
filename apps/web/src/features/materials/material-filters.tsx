@@ -12,22 +12,22 @@ export async function MaterialFilters({
     p = await getTranslations("Profile");
   return (
     <form method="get" className="mb-6 grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-2">
-      <Input name="q" aria-label={t("search")} placeholder={t("search")} defaultValue={filters.q} />
-      <select name="kind" aria-label={t("kind")} className="select" defaultValue={filters.kind}>
+      <label className="field">{t("search")}<Input name="q" placeholder={t("search")} defaultValue={filters.q} /></label>
+      <label className="field">{t("kind")}<select name="kind" aria-label={t("kind")} className="select" defaultValue={filters.kind}>
         <option value="all">{t("allKinds")}</option>
         {["note", "pdf", "image", "link"].map((x) => (
           <option key={x} value={x}>
             {t(x)}
           </option>
         ))}
-      </select>
-      <Input
+      </select></label>
+      <label className="field">{t("topic")}<Input
         name="topic"
         aria-label={t("topic")}
         placeholder={t("topic")}
         defaultValue={filters.topic}
-      />
-      <select
+      /></label>
+      <label className="field">{t("year")}<select
         name="year"
         aria-label={t("year")}
         className="select"
@@ -39,23 +39,23 @@ export async function MaterialFilters({
             {p("yearOption", { year: x })}
           </option>
         ))}
-      </select>
-      <label className="grid gap-1 text-xs text-muted-foreground">
+      </select></label>
+      <label className="field">
         {t("from")}
         <Input type="date" name="from" defaultValue={filters.from} />
       </label>
-      <label className="grid gap-1 text-xs text-muted-foreground">
+      <label className="field">
         {t("to")}
         <Input type="date" name="to" defaultValue={filters.to} />
       </label>
-      <select name="sort" aria-label={t("sort")} className="select" defaultValue={filters.sort}>
+      <label className="field">{t("sort")}<select name="sort" aria-label={t("sort")} className="select" defaultValue={filters.sort}>
         {["newest", "oldest", "alphabetical"].map((x) => (
           <option key={x} value={x}>
             {t(x)}
           </option>
         ))}
-      </select>
-      <Button>{t("filter")}</Button>
+      </select></label>
+      <Button className="self-end">{t("filter")}</Button>
     </form>
   );
 }

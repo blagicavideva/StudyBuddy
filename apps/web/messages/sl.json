@@ -1,4 +1,15 @@
 {
+  "Collaboration": {
+    "calendar": "Koledar", "chat": "Klepet", "tasks": "Opravila", "saved": "Shranjeno.",
+    "failed": "Prišlo je do napake.", "member": "Član", "you": "Ti", "openMeeting": "Odpri srečanje",
+    "noEvents": "Še ni skupnih dogodkov.", "addEvent": "Dodaj termin", "title": "Naslov",
+    "description": "Opis", "start": "Začetek", "end": "Konec", "location": "Lokacija",
+    "meetingUrl": "Povezava do spletnega srečanja", "saveEvent": "Shrani termin",
+    "noMessages": "Pogovor se še ni začel.", "message": "Sporočilo", "messagePlaceholder": "Napiši sporočilo …", "send": "Pošlji",
+    "chatHelp": "Sporočila se osvežijo ob ponovnem nalaganju strani.", "noTasks": "Še ni skupinskih opravil.",
+    "addTask": "Dodaj opravilo", "taskTitle": "Kaj je treba narediti?", "details": "Podrobnosti",
+    "due": "Rok", "add": "Dodaj", "complete": "Označi {title}"
+  },
   "Pomodoro": {
     "title": "Pomodoro in statistika učenja",
     "intro": "Izberi predmet, osredotoči se na en cikel in spremljaj svoj napredek.",
@@ -191,6 +202,8 @@
     "skip": "Preskoči na vsebino",
     "empty": "Ni podatkov.",
     "select": "Izberi",
+    "chooseFile": "Izberi datoteko",
+    "noFile": "Nobena datoteka ni izbrana.",
     "close": "Zapri",
     "remove": "Odstrani",
     "create": "Ustvari",
@@ -209,6 +222,8 @@
     "suggestionSent": "Predlog je poslan v pregled."
   },
   "Nav": {
+    "partners": "Učni partnerji",
+    "partnersShort": "Partnerji",
     "dashboard": "Pregled",
     "profile": "Moj profil",
     "settings": "Nastavitve",
@@ -280,6 +295,25 @@
     "noEvents": "Za zdaj ni prihajajočih dogodkov.",
     "notifications": "Obvestila",
     "noNotifications": "Ni novih obvestil."
+  },
+  "Partners": {
+      "title": "Učni partnerji", "intro": "Objavi prost termin in poišči sošolce za skupno učenje.",
+      "myRequests": "Moje zahteve", "newRequest": "Objavi termin", "chooseSubjects": "Najprej izberi predmete v profilu.",
+      "profile": "Odpri profil", "noRequests": "Še nimaš objavljenih zahtev.", "subject": "Predmet", "topic": "Tema učenja",
+      "start": "Začetek", "end": "Konec", "meeting": "Način srečanja", "style": "Način učenja",
+      "in_person": "V živo", "remote": "Na daljavo", "either": "Vseeno", "quiet": "Tiho učenje", "discussion": "Razprava",
+      "publish": "Objavi zahtevo", "save": "Shrani spremembe", "edit": "Uredi", "close": "Zapri zahtevo",
+      "confirmClose": "Zaprem zahtevo in prekličem čakajoča povabila?", "open": "Odprto", "closed": "Zaprto", "expired": "Termin je potekel",
+      "showMatches": "Prikaži ujemanja", "matches": "Predlogi partnerjev", "publishFirst": "Za predloge najprej objavi termin.",
+      "noMatches": "Za ta termin še ni ustreznih predlogov.", "score": "Ujemanje {score}/100",
+      "scoreHelp": "Ujemanje upošteva predmet, prekrivanje terminov ter način srečanja in učenja.",
+      "invite": "Pošlji povabilo", "status": "Stanje", "invitations": "Povabila", "noInvitations": "Povabil še ni.",
+      "incoming": "Prejeto", "outgoing": "Poslano", "pending": "Čaka", "accepted": "Sprejeto",
+      "rejected": "Zavrnjeno", "cancelled": "Preklicano", "accept": "Sprejmi", "reject": "Zavrni",
+      "openGroup": "Odpri zasebno skupino", "zone": "Časovni pas: {zone}",
+      "dateError": "Preveri termin. Traja lahko največ 12 ur.",
+      "duplicate": "Za to zahtevo si povabilo že poslal.", "forbidden": "Zahteva ali povabilo ni več na voljo.",
+      "invalid": "Preveri podatke in poskusi znova."
   },
   "Discussion": {
       "title": "Skupinske razprave", "polls": "Ankete", "questions": "Vprašanja in odgovori",

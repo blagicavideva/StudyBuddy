@@ -1,4 +1,15 @@
 {
+  "Collaboration": {
+    "calendar": "Calendar", "chat": "Chat", "tasks": "Tasks", "saved": "Saved.",
+    "failed": "Something went wrong.", "member": "Member", "you": "You", "openMeeting": "Open meeting",
+    "noEvents": "No group events yet.", "addEvent": "Add event", "title": "Title",
+    "description": "Description", "start": "Start", "end": "End", "location": "Location",
+    "meetingUrl": "Online meeting link", "saveEvent": "Save event",
+    "noMessages": "The conversation has not started yet.", "message": "Message", "messagePlaceholder": "Write a message …", "send": "Send",
+    "chatHelp": "Messages refresh when you reload the page.", "noTasks": "No group tasks yet.",
+    "addTask": "Add task", "taskTitle": "What needs to be done?", "details": "Details",
+    "due": "Due date", "add": "Add", "complete": "Mark {title}"
+  },
   "Pomodoro": {
     "title": "Pomodoro and study statistics",
     "intro": "Choose a subject, focus on one session and track your progress.",
@@ -191,6 +202,8 @@
     "skip": "Skip to content",
     "empty": "No data.",
     "select": "Select",
+    "chooseFile": "Choose file",
+    "noFile": "No file selected.",
     "close": "Close",
     "remove": "Remove",
     "create": "Create",
@@ -209,6 +222,8 @@
     "suggestionSent": "Your suggestion was sent for review."
   },
   "Nav": {
+    "partners": "Study partners",
+    "partnersShort": "Partners",
     "dashboard": "Overview",
     "profile": "My profile",
     "settings": "Settings",
@@ -280,6 +295,25 @@
     "noEvents": "No upcoming events yet.",
     "notifications": "Notifications",
     "noNotifications": "No new notifications."
+  },
+  "Partners": {
+      "title": "Study partners", "intro": "Publish an available time and find classmates to study with.",
+      "myRequests": "My requests", "newRequest": "Publish availability", "chooseSubjects": "Select subjects in your profile first.",
+      "profile": "Open profile", "noRequests": "You have not published any requests yet.", "subject": "Subject", "topic": "Study topic",
+      "start": "Start", "end": "End", "meeting": "Meeting format", "style": "Study style",
+      "in_person": "In person", "remote": "Remote", "either": "No preference", "quiet": "Quiet study", "discussion": "Discussion",
+      "publish": "Publish request", "save": "Save changes", "edit": "Edit", "close": "Close request",
+      "confirmClose": "Close the request and cancel pending invitations?", "open": "Open", "closed": "Closed", "expired": "Time has passed",
+      "showMatches": "Show matches", "matches": "Partner suggestions", "publishFirst": "Publish availability to see suggestions.",
+      "noMatches": "No matching suggestions for this time yet.", "score": "Match {score}/100",
+      "scoreHelp": "Matches consider the subject, overlapping times, meeting format and study style.",
+      "invite": "Send invitation", "status": "Status", "invitations": "Invitations", "noInvitations": "No invitations yet.",
+      "incoming": "Incoming", "outgoing": "Outgoing", "pending": "Pending", "accepted": "Accepted",
+      "rejected": "Rejected", "cancelled": "Cancelled", "accept": "Accept", "reject": "Reject",
+      "openGroup": "Open private group", "zone": "Time zone: {zone}",
+      "dateError": "Check the time. It may last up to 12 hours.",
+      "duplicate": "You have already invited this request.", "forbidden": "The request or invitation is no longer available.",
+      "invalid": "Check the details and try again."
   },
   "Discussion": {
       "title": "Group discussions", "polls": "Polls", "questions": "Questions and answers",

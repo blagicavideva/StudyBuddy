@@ -23,10 +23,12 @@ export function Discussion({ groupId, userId, data, now, admin, tab }: {
   useEffect(() => {
     const client = createClient();
     let timeout: ReturnType<typeof setTimeout> | undefined;
-    const channel = client.channel(`discussion-${groupId}`).on("postgres_changes",
+    const channel = client.channel(`discussion-${groupId}`, {
+      config: { postgres_changes_options: { wait: true, timeout: 20000 } },
+    }).on("postgres_changes",
       { event: "*", schema: "public", table: "polls", filter: `group_id=eq.${groupId}` },
       () => { clearTimeout(timeout); timeout = setTimeout(() => router.refresh(), 250); })
-      .subscribe();
+      .subscribe(status => { if (status === "SUBSCRIBED") router.refresh(); });
     const timer = setInterval(() => { setClock(Date.now()); if (document.visibilityState === "visible") router.refresh(); }, 30000);
     return () => { clearInterval(timer); clearTimeout(timeout); void client.removeChannel(channel); };
   }, [groupId, router]);

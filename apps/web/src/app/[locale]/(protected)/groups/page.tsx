@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { JoinGroup } from "@/features/groups/join-controls";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { GraduationCap, Handshake } from "lucide-react";
 export default async function Page({
   params,
   searchParams,
@@ -15,6 +16,8 @@ export default async function Page({
   const { q = "", subject } = await searchParams;
   const { supabase } = await requireUser(locale);
   const t = await getTranslations("Groups");
+  const partners = await getTranslations("Partners");
+  const tutors = await getTranslations("Tutors");
   const { data: subjects } = await supabase.from("subjects").select("*");
   const subjectId = subjects?.find((s) => s.id === subject)?.id;
   const { data: groups } = await supabase.rpc("discover_groups", {
@@ -23,17 +26,24 @@ export default async function Page({
   });
   return (
     <div className="grid gap-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="grid gap-4">
         <div>
           <h1 className="text-3xl font-bold">{t("title")}</h1>
           <p className="mt-2 text-muted-foreground">{t("description")}</p>
         </div>
-        <Link
-          href="/groups/new"
-          className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
-        >
-          {t("create")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/partners" className="inline-flex items-center gap-2 rounded-xl border bg-card px-5 py-3 text-sm font-bold">
+            <Handshake className="size-4" aria-hidden />{partners("title")}
+          </Link>
+          <Link href="/tutors" className="inline-flex items-center gap-2 rounded-xl border bg-card px-5 py-3 text-sm font-bold">
+            <GraduationCap className="size-4" aria-hidden />{tutors("title")}
+          </Link>
+        </div>
+        <div>
+          <Link href="/groups/new" className="inline-block rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white">
+            {t("create")}
+          </Link>
+        </div>
       </header>
       <form className="flex flex-wrap gap-3" method="get">
         <Input

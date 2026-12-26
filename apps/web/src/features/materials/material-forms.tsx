@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { z } from "zod";
+import { Upload } from "lucide-react";
 
 function MetadataFields({
   prefix,
@@ -190,14 +191,18 @@ export function UploadMaterialForm({ groupId }: { groupId: string }) {
         invalidTitle={!!form.formState.errors.title}
       />
       <div className="field">
-        <Label htmlFor="material-file">{t("file")}</Label>
-        <Input
-          id="material-file"
-          type="file"
-          accept="application/pdf,image/png,image/jpeg,image/webp"
-          disabled={action.pending}
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-        />
+        <span>{t("file")}</span>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed bg-secondary/40 p-4">
+          <label className="file-picker-button" htmlFor="material-file">
+            <Upload className="size-4" aria-hidden />{c("chooseFile")}
+            <input id="material-file" aria-label={t("file")} type="file" className="sr-only"
+              accept="application/pdf,image/png,image/jpeg,image/webp" disabled={action.pending}
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          </label>
+          <span className="min-w-0 break-all text-sm font-normal text-muted-foreground" aria-live="polite">
+            {file?.name ?? c("noFile")}
+          </span>
+        </div>
         <p className="text-xs text-muted-foreground">{t("fileHelp")}</p>
       </div>
       {!!Object.keys(form.formState.errors).length && <ActionFeedback error="invalidInput" />}

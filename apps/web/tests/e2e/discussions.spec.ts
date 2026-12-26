@@ -26,8 +26,10 @@ test("polls and answers enforce membership, deadlines, votes and accepted-answer
   const clients = [];
   for (const person of people) {
     const client = createClient(url, key, { auth: { persistSession: false } });
-    const { error } = await client.auth.signInWithPassword({ email: person.email, password });
+    const { data: session, error } = await client.auth.signInWithPassword({ email: person.email, password });
     if (error) throw error;
+    if (!session.session) throw new Error("No test session");
+    await client.realtime.setAuth(session.session.access_token);
     clients.push(client);
   }
   const [owner, member, outsider] = clients;
@@ -54,16 +56,19 @@ test("polls and answers enforce membership, deadlines, votes and accepted-answer
   expect(options).toHaveLength(2);
   let receive: () => void = () => {};
   const received = new Promise<void>(resolve => { receive = resolve; });
-  const channel = member.channel(`test-poll-${poll}`).on("postgres_changes",
-    { event: "UPDATE", schema: "public", table: "polls", filter: `group_id=eq.${groupId}` }, receive);
-  await new Promise<void>((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error("Realtime subscription timed out")), 15000);
-    channel.subscribe(status => {
-      if (status === "SUBSCRIBED") { clearTimeout(timeout); resolve(); }
-      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") { clearTimeout(timeout); reject(new Error(status)); }
-    });
-  });
+  const channel = member.channel(`test-poll-${poll}`, {
+    config: { postgres_changes_options: { wait: true, timeout: 20000 } },
+  }).on("postgres_changes",
+    { event: "UPDATE", schema: "public", table: "polls", filter: `group_id=eq.${groupId}` },
+    payload => { if (payload.new.id === poll && Number(payload.new.revision) > 0) receive(); });
   try {
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error("Realtime subscription timed out")), 30000);
+      channel.subscribe((status, error) => {
+        if (status === "SUBSCRIBED") { clearTimeout(timeout); resolve(); }
+        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") { clearTimeout(timeout); reject(error ?? new Error(status)); }
+      });
+    });
     await act(member, "poll_vote", { id: poll, options: [options![0].id] });
     await Promise.race([received, new Promise<never>((_, reject) => {
       const timer = setTimeout(() => reject(new Error("No realtime poll update")), 10000);

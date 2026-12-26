@@ -1,6 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { LayoutDashboard, UserRound, Settings, Users, Library, GraduationCap, Timer, CalendarDays } from "lucide-react";
+import { LayoutDashboard, UserRound, Settings, Users, Library, Timer, CalendarDays } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 const items = [
@@ -8,7 +8,6 @@ const items = [
   { href: "/calendar", key: "calendar", icon: CalendarDays },
   { href: "/pomodoro", key: "pomodoro", icon: Timer },
   { href: "/groups", key: "groups", icon: Users },
-  { href: "/tutors", key: "tutors", icon: GraduationCap },
   { href: "/library", key: "library", icon: Library },
   { href: "/profile", key: "profile", icon: UserRound },
   { href: "/settings", key: "settings", icon: Settings },
@@ -27,7 +26,7 @@ export function AppNav({ mobile = false }: { mobile?: boolean }) {
             aria-current={path.startsWith(href) ? "page" : undefined}
             className={cn(
               "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors hover:bg-secondary",
-              mobile && "flex-col gap-1 px-2 py-2 text-xs",
+              mobile && "min-w-0 flex-1 flex-col gap-1 px-0.5 py-2 text-[10px] sm:px-2 sm:text-xs",
               path.startsWith(href)
                 ? "bg-primary/10 text-primary dark:text-green-300"
                 : "text-muted-foreground",
