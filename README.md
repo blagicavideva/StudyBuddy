@@ -26,7 +26,6 @@ npm install
 npm run supabase:start
 npm run migrate:web
 npm run setup:web
-npm run seed:web
 npm run dev:web
 ```
 
@@ -41,7 +40,7 @@ Aplikacija: **http://localhost:3100**. Prvi zagon Supabase prenese Dockerjeve sl
 | `NEXT_PUBLIC_SITE_URL`                 | Naslov aplikacije za potrditvene in obnovitvene povezave                                           |
 | `SUPABASE_SECRET_KEY`                  | Strežniški ključ za preverjene prenose datotek in lokalni seed; nikoli ga ne izpostavite odjemalcu |
 
-Demo računa: `ana@studybuddy.test` in `marko@studybuddy.test`, geslo `StudyBuddy2026!`. Seed je namenoma omejen na lokalni Supabase. Registracija zahteva potrditev e-pošte; lokalna testna sporočila se odprejo na **http://127.0.0.1:54324** in se ne pošiljajo v dejanske predale.
+Uporabi pravo registracijo in prijavo; demo seed za zagon ni potreben. Neobvezna razvijalna skripta `seed:web` je omejena na lokalni Supabase. Registracija zahteva potrditev e-pošte; lokalna testna sporočila se odprejo na **http://127.0.0.1:54324** in se ne pošiljajo v dejanske predale.
 
 ### Preverjanje spletne različice
 
@@ -58,7 +57,7 @@ Za brskalniške teste in preverjanje RLS morata Supabase in njegovo testno e-po�
 
 ### Funkcionalnosti nove različice
 
-Stanje spodaj velja za novo spletno različico. Zadnje lokalno preverjanje je uspešno zaključilo TypeScript/ESLint, produkcijsko gradnjo, 14 testov Vitest ter RLS teste za profile, skupine in tutorstvo. Pet brskalniških scenarijev (javni obrazci, mobilni prikaz, skupine in gradiva) je uspešnih. E-poštni callback brskalniškega testa je treba zagnati z lokalnim strežnikom in `NEXT_PUBLIC_SITE_URL=http://localhost:3100`; ta delovni računalnik trenutno uporablja obstoječi strežnik na 3100, ki preusmerja na naslov za QR dostop. GitHub Actions je pripravljen; rezultat prvega zagona na GitHubu je treba preveriti po pushu.
+Stanje spodaj velja za spletno različico in njen Expo Go ovoj. Zadnje lokalno preverjanje je uspešno zaključilo TypeScript/ESLint, produkcijsko gradnjo, 27 testov Vitest, vse štiri skupine RLS preverjanj ter vseh 8 brskalniških scenarijev, vključno s Pomodorom. CI uporablja loopback naslove za e-poštne povezave in že zgrajeno spletno aplikacijo. Dejanski GitHub Actions zagon je treba potrditi po pushu. Za lokalni dostop s telefona glej `apps/web/LOCAL_PROTOTYPE.md`.
 
 | Št. | Funkcionalnost                                                  | Stanje                                              |
 | --- | --------------------------------------------------------------- | --------------------------------------------------- |
@@ -70,7 +69,7 @@ Stanje spodaj velja za novo spletno različico. Zadnje lokalno preverjanje je us
 | 6   | Skupni koledar                                                  | Implementirano – faza 3                             |
 | 7   | Skupinski klepet                                                | Implementirano – faza 3; osvežitev ob nalaganju     |
 | 8   | Obvestila v aplikaciji                                          | Implementirano – brez Web Push/e-pošte              |
-| 9   | Pomodoro in statistika                                          | Prepuščeno drugemu članu                            |
+| 9   | Pomodoro in statistika                                          | Implementirano: časovnik, premori, zasebne seje in statistika |
 | 10  | Iskanje učnega partnerja                                        | Prepuščeno drugemu članu                            |
 | 11  | Ankete v skupini                                                | Prepuščeno drugemu članu                            |
 | 12  | Skupinski seznam opravil                                        | Implementirano – faza 3b                            |
@@ -85,7 +84,8 @@ Stanje spodaj velja za novo spletno različico. Zadnje lokalno preverjanje je us
 | 21  | Učne sobe                                                       | Poznejša razširitev                                 |
 | 22  | Osebni koledar                                                  | Delni pregled skupinskih dogodkov na domači strani  |
 
-Za štiri prepuščene naloge so pripravljena [navodila za drugega člana](dokumentacija/naloge-drugega-clana.md). Njihova implementacija ni del trenutnega razvoja.
+Pomodoro je opisan v [navodilih za uporabo in preverjanje](dokumentacija/pomodoro.md).
+Za preostale tri prepuščene naloge (10, 11 in 13) so pripravljena [navodila za drugega člana](dokumentacija/naloge-drugega-clana.md).
 
 Katalog in tutorski tok sta opisana v [dokumentaciji FERI IPT](dokumentacija/katalog-feri.md). Uporabnik ob registraciji ali v profilu izbere univerzo, fakulteto, program in predmete iz vseh letnikov; tutor lahko objavi ponudbo predmetov in prejema prošnje za srečanje. Razširitev je omejena na katalog FERI IPT UN za 2026/27, druge ustanove in programe je treba dodati po pregledu njihovih uradnih predmetnikov. Predlog kataloga se shrani v pregled in ne postane samodejno uradni podatek.
 

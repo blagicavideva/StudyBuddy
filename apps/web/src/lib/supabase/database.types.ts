@@ -500,6 +500,100 @@ export type Database = {
           },
         ];
       };
+      pomodoro_sessions: {
+        Row: {
+          active_intervals: NonNullable<Json>;
+          completed: boolean;
+          created_at: string;
+          duration_seconds: number;
+          finished_at: string;
+          id: string;
+          kind: string;
+          started_at: string;
+          subject_id: string | null;
+          target_seconds: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active_intervals: NonNullable<Json>;
+          completed: boolean;
+          created_at?: string;
+          duration_seconds: number;
+          finished_at: string;
+          id: string;
+          kind: string;
+          started_at: string;
+          subject_id?: string | null;
+          target_seconds: number;
+          user_id: string;
+        };
+        Update: {
+          active_intervals?: NonNullable<Json>;
+          completed?: boolean;
+          created_at?: string;
+          duration_seconds?: number;
+          finished_at?: string;
+          id?: string;
+          kind?: string;
+          started_at?: string;
+          subject_id?: string | null;
+          target_seconds?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pomodoro_sessions_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pomodoro_sessions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pomodoro_settings: {
+        Row: {
+          focus_minutes: number;
+          long_break_minutes: number;
+          short_break_minutes: number;
+          sound_enabled: boolean;
+          timezone: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          focus_minutes?: number;
+          long_break_minutes?: number;
+          short_break_minutes?: number;
+          sound_enabled?: boolean;
+          timezone?: string;
+          user_id?: string;
+        };
+        Update: {
+          focus_minutes?: number;
+          long_break_minutes?: number;
+          short_break_minutes?: number;
+          sound_enabled?: boolean;
+          timezone?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pomodoro_settings_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_path: string | null;
@@ -1125,11 +1219,31 @@ export type Database = {
         };
         Returns: undefined;
       };
+      pomodoro_totals: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          cycles: number;
+          seconds: number;
+        }[];
+      };
       respond_tutoring_request: {
         Args: { p_accept: boolean; p_request_id: string };
         Returns: string;
       };
       revoke_group_invite: { Args: { p_invite_id: string }; Returns: undefined };
+      save_pomodoro_session: {
+        Args: {
+          p_completed: boolean;
+          p_finished_at: string;
+          p_id: string;
+          p_intervals: Json;
+          p_kind: string;
+          p_started_at: string;
+          p_subject_id: string;
+          p_target_seconds: number;
+        };
+        Returns: undefined;
+      };
       save_student_subject_purposes: { Args: { p_subjects: Json }; Returns: undefined };
       save_tutor_profile: {
         Args: {

@@ -15,6 +15,9 @@ export default function WebApp() {
   const [canGoBack, setCanGoBack] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [currentUrl, setCurrentUrl] = useState(appUrl);
+  const [webviewKey, setWebviewKey] = useState(0);
+  const visibleUrl = useRef(appUrl);
   const sharingFile = useRef(false);
 
   useEffect(() => {
@@ -32,7 +35,12 @@ export default function WebApp() {
 
   function navigate(url: string) {
     setError("");
-    webview.current?.injectJavaScript(`window.location.assign(${JSON.stringify(url)}); true;`);
+    if (currentUrl === url) {
+      if (visibleUrl.current === url) webview.current?.reload();
+      else setWebviewKey(key => key + 1);
+    } else {
+      setCurrentUrl(url);
+    }
   }
 
   function allowNavigation(url: string) {
@@ -81,12 +89,12 @@ export default function WebApp() {
     </View>}
     {error ? <View style={styles.notice}><Text>{error}</Text><Pressable onPress={() => { setError(""); webview.current?.reload(); }}><Text style={styles.link}>Poskusi znova</Text></Pressable></View> : null}
     {loading && <ActivityIndicator accessibilityLabel="Nalaganje aplikacije" color="#26734D" style={styles.loading} />}
-    <WebView<object> ref={webview} style={styles.webview} source={{ uri: appUrl }}
+    <WebView<object> key={webviewKey} ref={webview} style={styles.webview} source={{ uri: currentUrl ?? appUrl }}
       sharedCookiesEnabled thirdPartyCookiesEnabled domStorageEnabled
       injectedJavaScript={downloadBridge(origin)} onMessage={event => void onMessage(event)}
       onShouldStartLoadWithRequest={request => allowNavigation(request.url)}
       onOpenWindow={event => { if (allowNavigation(event.nativeEvent.targetUrl)) navigate(event.nativeEvent.targetUrl); }}
-      onNavigationStateChange={state => setCanGoBack(state.canGoBack)}
+      onNavigationStateChange={state => { visibleUrl.current = state.url; setCanGoBack(state.canGoBack); }}
       onLoadStart={() => setLoading(true)} onLoadEnd={() => setLoading(false)}
       onError={() => { setLoading(false); setError("Aplikacija ni dosegljiva. Preveri isto Wi-Fi omrežje in zagnan spletni strežnik na računalniku."); }}
       onHttpError={event => { if (event.nativeEvent.statusCode >= 500) setError("Spletni strežnik je vrnil napako. Poskusi znova."); }}

@@ -19,7 +19,7 @@
     "migrate:web": "supabase migration up",
     "setup:web": "node scripts/setup-web-env.mjs",
     "seed:web": "node scripts/seed-web.mjs",
-    "test:rls": "node scripts/verify-web-rls.mjs && node scripts/verify-groups-rls.mjs && node scripts/verify-tutors-rls.mjs",
+    "test:rls": "node scripts/verify-web-rls.mjs && node scripts/verify-groups-rls.mjs && node scripts/verify-tutors-rls.mjs && node scripts/verify-pomodoro-rls.mjs",
     "types:web": "node scripts/generate-web-types.mjs",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test -w @studybuddy/api && node --test apps/mobile/scripts/dev-api-proxy.test.cjs",

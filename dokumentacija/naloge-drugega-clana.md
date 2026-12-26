@@ -1,6 +1,8 @@
 # Naloge za drugega člana ekipe
 
-Te štiri funkcionalnosti so po dogovoru prepuščene drugemu članu. Njihovi zasloni, tabele in poslovna logika niso del trenutnega razvoja spletne aplikacije. Razširitve 18–21 so ločen poznejši obseg.
+Pomodoro (9) je zdaj implementiran v `features/pomodoro`; spodnja merila ostanejo njegova specifikacija.
+Drugemu članu ostajajo naloge 10, 11 in 13. Njihovi zasloni, tabele in poslovna logika še niso implementirani.
+Razširitve 18, 20 in 21 so ločen poznejši obseg; tutorstvo (19) je že pripravljeno za katalog FERI.
 
 ## Skupni dogovor
 
@@ -76,4 +78,4 @@ Merila sprejema:
 
 ## Oddaja posamezne naloge
 
-V Pull Requestu navedi migracijo, pot do zaslona, testne ukaze in kratek postopek ročnega preizkusa. Zagon naj sledi korenskemu README. Po vsaki migraciji uporabi `npm run migrate:web` in `npm run types:web`, nato preveri tipe, teste in gradnjo. Ob predaji sta končani fazi 1 in 2, zato skupni koledar in obvestila še niso na voljo; odvisne dele anket oziroma obvestil poveži, ko bo implementirana faza 3.
+V Pull Requestu navedi migracijo, pot do zaslona, testne ukaze in kratek postopek ročnega preizkusa. Zagon naj sledi korenskemu README. Po vsaki migraciji uporabi `npm run migrate:web` in `npm run types:web`, nato preveri tipe, teste in gradnjo. Skupni koledar, obvestila in Pomodoro so že pripravljeni; odvisne dele anket poveži z obstoječimi funkcijami.
