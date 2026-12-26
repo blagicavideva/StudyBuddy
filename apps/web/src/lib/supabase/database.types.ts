@@ -454,6 +454,48 @@ export type Database = {
           },
         ];
       };
+      personal_calendar_events: {
+        Row: {
+          created_at: string;
+          description: string;
+          ends_at: string;
+          id: string;
+          location: string;
+          starts_at: string;
+          title: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string;
+          ends_at: string;
+          id?: string;
+          location?: string;
+          starts_at: string;
+          title: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string;
+          ends_at?: string;
+          id?: string;
+          location?: string;
+          starts_at?: string;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "personal_calendar_events_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       personal_notes: {
         Row: {
           content: string;

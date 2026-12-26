@@ -1,10 +1,11 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { LayoutDashboard, UserRound, Settings, Users, Library, GraduationCap, Timer } from "lucide-react";
+import { LayoutDashboard, UserRound, Settings, Users, Library, GraduationCap, Timer, CalendarDays } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 const items = [
   { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
+  { href: "/calendar", key: "calendar", icon: CalendarDays },
   { href: "/pomodoro", key: "pomodoro", icon: Timer },
   { href: "/groups", key: "groups", icon: Users },
   { href: "/tutors", key: "tutors", icon: GraduationCap },

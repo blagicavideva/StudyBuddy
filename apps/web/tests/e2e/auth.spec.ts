@@ -78,6 +78,9 @@ test("register, confirm email, edit profile, switch language and reset password"
   await page.goto("/sl/groups");
   await expect(page.locator('a[href^="/sl/groups/"]:not([href="/sl/groups/new"])')).toHaveCount(0);
   await page.goto("/sl/profile");
+  await expect(page.getByRole("heading", { name: "Testna Študentka", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Uredi profil", exact: true }).click();
+  await expect(page).toHaveURL(/\/sl\/profile\/edit$/);
   await page
     .getByLabel("Fakulteta", { exact: true })
     .selectOption("10000000-0000-4000-8000-000000000001");

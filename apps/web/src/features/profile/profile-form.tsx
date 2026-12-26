@@ -6,6 +6,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import Image from "next/image";
+import { ImagePlus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
@@ -42,6 +43,7 @@ export function ProfileForm({
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [avatarVersion, setAvatarVersion] = useState(0);
+  const [universityId, setUniversityId] = useState(() => faculties.find(x => x.id === profile.facultyId)?.university_id ?? "");
   const form = useForm({ resolver: zodResolver(profileSchema), defaultValues: profile });
   const faculty = useWatch({ control: form.control, name: "facultyId" });
   const selected = useWatch({ control: form.control, name: "subjectIds" });
@@ -51,7 +53,6 @@ export function ProfileForm({
   const purposes = useWatch({ control: form.control, name: "subjectPurposes" }) ?? [];
   const tutorEnabled = useWatch({ control: form.control, name: "tutorEnabled" });
   const tutorOfferIds = useWatch({ control: form.control, name: "tutorOfferIds" }) ?? [];
-  const universityId=faculties.find((x)=>x.id===faculty)?.university_id??"";
   const name = (item: CatalogItem) => (locale === "sl" ? item.name_sl : item.name_en);
   const offered=programSubjects.filter((x)=>x.program_id===program);
   const uniqueSubjects=[...new Map(offered.map(x=>[x.subject_id,x])).values()].filter((x)=>name(x.subject).toLocaleLowerCase(locale).includes(query.toLocaleLowerCase(locale)));
@@ -79,10 +80,12 @@ export function ProfileForm({
           />
         )}
         <div className="grid gap-2">
-          <Label htmlFor="avatar">{t("uploadAvatar")}</Label>
+          <label htmlFor="avatar" className={`inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-2 font-semibold text-white focus-within:ring-2 ${!hydrated || uploading ? "opacity-50" : ""}`}>
+            <ImagePlus className="size-4" aria-hidden />{t("uploadAvatar")}
           <Input
             id="avatar"
             type="file"
+            className="sr-only"
             accept="image/png,image/jpeg,image/webp"
             disabled={!hydrated || uploading}
             onChange={async (event) => {
@@ -100,6 +103,7 @@ export function ProfileForm({
                 else {
                   setAvatarVersion((x) => x + 1);
                   setStatus(t("avatarSaved"));
+                  router.refresh();
                 }
               } catch {
                 setError(c("error"));
@@ -108,6 +112,7 @@ export function ProfileForm({
               }
             }}
           />
+          </label>
           <p className="text-xs text-muted-foreground">
             {uploading ? c("loading") : t("avatarHint")}
           </p>
@@ -133,7 +138,7 @@ export function ProfileForm({
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="field">
             <Label htmlFor="university">{t("university")}</Label>
-            <select id="university" className="select" value={universityId} onChange={()=>{form.setValue("facultyId",null);form.setValue("programId",null);form.setValue("subjectIds",[]);form.setValue("subjectPurposes",[]);form.setValue("tutorOfferIds",[]);}}>
+            <select id="university" className="select" value={universityId} onChange={e=>{setUniversityId(e.target.value);form.setValue("facultyId",null);form.setValue("programId",null);form.setValue("subjectIds",[]);form.setValue("subjectPurposes",[]);form.setValue("tutorOfferIds",[]);}}>
               <option value="">{c("select")}</option>
               {universities.map(x=><option key={x.id} value={x.id}>{name(x)}</option>)}
             </select>
