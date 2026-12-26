@@ -58,14 +58,13 @@ test("calendar combines group obligations and private events with owner-only edi
   const denied = await other.from("personal_calendar_events").update({ title: "Tuji termin" }).eq("id", rows![0].id).select("id");
   expect(denied.data).toEqual([]);
   await page.locator("article").filter({ has: page.getByRole("heading", { name: "Osebno učenje" }) }).getByText("Uredi termin").click();
-  const edit = page.locator("article").filter({ has: page.getByRole("heading", { name: "Osebno učenje" }) });
+  const edit = page.getByRole("dialog");
   await edit.getByLabel("Naslov", { exact: true }).fill("Urejeno učenje");
   await edit.getByRole("button", { name: "Shrani termin" }).click();
   await expect(page.getByRole("heading", { name: "Urejeno učenje" })).toBeVisible();
   const updated = page.locator("article").filter({ has: page.getByRole("heading", { name: "Urejeno učenje" }) });
-  if (!(await updated.locator("details").evaluate(element => (element as HTMLDetailsElement).open)))
-    await updated.getByText("Uredi termin").click();
+  await updated.getByText("Uredi termin").click();
   page.once("dialog", dialog => dialog.accept());
-  await updated.getByRole("button", { name: "Izbriši termin" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Izbriši termin" }).click();
   await expect(page.getByRole("heading", { name: "Urejeno učenje" })).toHaveCount(0);
 });

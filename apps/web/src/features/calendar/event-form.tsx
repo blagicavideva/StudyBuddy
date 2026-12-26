@@ -2,15 +2,17 @@
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { changePersonalEvent, type CalendarActionState } from "./actions";
+import { useCloseFormDialog } from "@/components/form-dialog";
 
 type Values = { id: string; title: string; description: string; location: string; start: string; end: string };
 export function EventForm({ initial, onSaved }: { initial: Values; onSaved?: () => void }) {
   const t = useTranslations("Calendar");
+  const close = useCloseFormDialog();
   const [values, setValues] = useState(initial);
   const [state, action, pending] = useActionState(async (previous: CalendarActionState, form: FormData) => {
     const result = await changePersonalEvent(previous, form);
     if (result.success && !initial.id) setValues(initial);
-    if (result.success) onSaved?.();
+    if (result.success) { close(); onSaved?.(); }
     return result;
   }, {});
   const change = (field: keyof Values, value: string) => setValues(old => ({ ...old, [field]: value }));

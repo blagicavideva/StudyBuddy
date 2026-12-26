@@ -45,13 +45,15 @@ async function login(page: Page, user: TestUser, path = "/sl/login") {
 async function createGroup(page: Page) {
   await login(page, owner);
   await expect(page).toHaveURL(/\/sl\/dashboard/);
-  await page.goto("/sl/groups/new");
+  await page.goto("/sl/groups");
+  await page.getByRole("button", { name: "Ustvari skupino", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
   const name = `E2E group ${randomUUID()}`;
-  await page.getByLabel("Ime skupine", { exact: true }).fill(name);
-  await page
+  await page.getByRole("dialog").getByLabel("Ime skupine", { exact: true }).fill(name);
+  await page.getByRole("dialog")
     .getByLabel("Predmet", { exact: true })
     .selectOption("30000000-0000-4000-8000-000000000001");
-  await page.getByRole("button", { name: "Ustvari skupino", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Ustvari skupino", exact: true }).click();
   await expect(page).toHaveURL(/\/sl\/groups\/[a-f0-9-]{36}$/);
   const id = new URL(page.url()).pathname.split("/").at(-1)!;
   groups.push(id);
@@ -104,6 +106,7 @@ test("messages, events and a restored login work for two real authenticated user
     await expect(other.getByText("Odgovor iz mobilnega pogleda.", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Koledar", exact: true }).click();
+    await page.getByRole("button", { name: "Dodaj termin", exact: true }).click();
     const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Shrani termin", exact: true }) });
     const date = new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 16);
     await form.getByLabel("Naslov", { exact: true }).fill("Skupno učenje prototipa");
@@ -176,7 +179,8 @@ test("publish and preview a PDF, filter materials and save to a private library"
 }) => {
   test.setTimeout(120000);
   const group = await createGroup(page);
-  await page.getByRole("link", { name: "Dodaj gradivo", exact: true }).click();
+  await page.getByRole("button", { name: "Dodaj gradivo", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Datoteka", exact: true }).click();
   const form = page
     .locator("form")
     .filter({ has: page.getByRole("button", { name: "Naloži datoteko", exact: true }) });

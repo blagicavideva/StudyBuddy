@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { inputInstant, validZone } from "@/features/calendar/dates";
 import { discussionAction } from "./actions";
 import type { discussionData } from "./data";
+import { FormDialog, useCloseFormDialog } from "@/components/form-dialog";
 
 type Data = Awaited<ReturnType<typeof discussionData>>;
 type Action = Parameters<typeof discussionAction>[1];
@@ -51,22 +52,25 @@ export function Discussion({ groupId, userId, data, now, admin, tab }: {
     </nav>
     {error && <p role="alert" className="rounded-xl border border-destructive p-3 text-destructive">{t(error === "forbidden" ? "forbidden" : error === "closed" ? "closed" : "failed")}</p>}
     {tab === "polls" ? <>
-      <PollCreate run={run} busy={busy} zone={zone} />
+      <PollCreate run={run} busy={busy} zone={zone} error={error} />
       {!data.polls.length && <p className="text-muted-foreground">{t("noPolls")}</p>}
       {data.polls.map(p => <PollCard key={p.id + ":" + data.votes.filter(v => v.poll_id === p.id && v.user_id === userId).map(v => v.option_id).sort().join(",")}
         poll={p} data={data} userId={userId} canManage={admin || !!data.group?.members_can_manage_events}
         closed={clock >= Date.parse(p.closes_at)} run={run} busy={busy} format={format} author={name(p.author_id)} />)}
-    </> : <Questions data={data} userId={userId} admin={admin} run={run} busy={busy} name={name} format={format} />}
+    </> : <Questions data={data} userId={userId} admin={admin} run={run} busy={busy} error={error} name={name} format={format} />}
   </div>;
 }
 
-function PollCreate({ run, busy, zone }: { run: Run; busy: boolean; zone: string }) {
+function PollCreate({ run, busy, zone, error }: { run: Run; busy: boolean; zone: string; error: string }) {
   const t = useTranslations("Discussion");
+  return <div><FormDialog title={t("newPoll")} primary error={error ? t("failed") : undefined}><PollCreateFields run={run} busy={busy} zone={zone} /></FormDialog></div>;
+}
+function PollCreateFields({ run, busy, zone }: { run: Run; busy: boolean; zone: string }) {
+  const t = useTranslations("Discussion");
+  const close = useCloseFormDialog();
   const [kind, setKind] = useState<"text" | "schedule">("text"), [count, setCount] = useState(2);
   const [invalid, setInvalid] = useState(false);
-  return <details className="rounded-2xl border bg-card p-5">
-    <summary className="cursor-pointer font-semibold">{t("newPoll")}</summary>
-    <form className="mt-4 grid gap-3" onSubmit={async e => {
+  return <form className="grid gap-3" onSubmit={async e => {
       e.preventDefault();
       const form = e.currentTarget, fd = new FormData(form);
       const closes = inputInstant(String(fd.get("closes")), zone);
@@ -78,7 +82,7 @@ function PollCreate({ run, busy, zone }: { run: Run; busy: boolean; zone: string
       if (!closes || options.some(o => kind === "schedule" && (!o.start || !o.end || o.end <= o.start))) { setInvalid(true); return; }
       setInvalid(false);
       if (await run("poll_create", { question: fd.get("question"), kind, multiple: fd.get("multiple") === "on", closes_at: closes, options })) {
-        form.reset(); setCount(2); setKind("text"); form.closest("details")?.removeAttribute("open");
+        form.reset(); setCount(2); setKind("text"); close();
       }
     }}>
       <label className="field">{t("question")}<input name="question" className={field} minLength={3} maxLength={200} required /></label>
@@ -102,8 +106,7 @@ function PollCreate({ run, busy, zone }: { run: Run; busy: boolean; zone: string
       </div>
       {invalid && <p role="alert" className="text-destructive">{t("dateError")}</p>}
       <button className={button} disabled={busy}>{t("createPoll")}</button>
-    </form>
-  </details>;
+    </form>;
 }
 
 function PollCard({ poll: p, data, userId, canManage, closed, run, busy, format, author }: {
@@ -143,6 +146,7 @@ function QuestionForm({ run, busy, question, tags = [] }: {
   run: Run; busy: boolean; question?: Data["questions"][number]; tags?: string[];
 }) {
   const t = useTranslations("Discussion");
+  const close = useCloseFormDialog();
   return <form className="grid gap-3" onSubmit={async e => {
     e.preventDefault();
     const form = e.currentTarget, fd = new FormData(form);
@@ -150,7 +154,7 @@ function QuestionForm({ run, busy, question, tags = [] }: {
       tags: String(fd.get("tags") ?? "").split(",").map(s => s.trim()).filter(Boolean) };
     if (await run(question ? "question_edit" : "question_create", { ...input, ...(question ? { question: question.id } : {}) })) {
       if (!question) form.reset();
-      form.closest("details")?.removeAttribute("open");
+      close();
     }
   }}>
     <label className="field">{t("titleLabel")}<input className={field} name="title" required minLength={3} maxLength={160} defaultValue={question?.title} /></label>
@@ -171,8 +175,8 @@ function VoteButtons({ value, score, busy, vote }: { value: number; score: numbe
   </div>;
 }
 
-function Questions({ data, userId, admin, run, busy, name, format }: {
-  data: Data; userId: string; admin: boolean; run: Run; busy: boolean;
+function Questions({ data, userId, admin, run, busy, error, name, format }: {
+  data: Data; userId: string; admin: boolean; run: Run; busy: boolean; error: string;
   name: (id: string) => string; format: (s: string) => string;
 }) {
   const t = useTranslations("Discussion");
@@ -182,10 +186,9 @@ function Questions({ data, userId, admin, run, busy, name, format }: {
   const query = search.trim().toLocaleLowerCase();
   const questions = data.questions.filter(q => [q.title, q.body, ...tagsFor(q.id)].join(" ").toLocaleLowerCase().includes(query));
   return <>
-    <details className="rounded-2xl border bg-card p-5">
-      <summary className="cursor-pointer font-semibold">{t("newQuestion")}</summary>
-      <div className="mt-4"><QuestionForm run={run} busy={busy} /></div>
-    </details>
+    <div><FormDialog title={t("newQuestion")} primary error={error ? t("failed") : undefined}>
+      <QuestionForm run={run} busy={busy} />
+    </FormDialog></div>
     <label className="field">{t("search")}<input className={field} type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t("searchHint")} /></label>
     {!questions.length && <p className="text-muted-foreground">{t("noQuestions")}</p>}
     {questions.map(q => {
@@ -202,8 +205,7 @@ function Questions({ data, userId, admin, run, busy, name, format }: {
         <VoteButtons value={votes.find(v => v.user_id === userId)?.value ?? 0} score={votes.reduce((n, v) => n + v.value, 0)}
           busy={busy} vote={value => void run("question_vote", { question: q.id, value })} />
         {(q.author_id === userId || admin) && <div className="flex flex-wrap gap-2">
-          <details className="rounded-xl border p-3"><summary className="cursor-pointer text-sm">{t("edit")}</summary>
-            <div className="mt-3"><QuestionForm run={run} busy={busy} question={q} tags={tags} /></div></details>
+          <FormDialog title={t("edit")} error={error ? t("failed") : undefined}><QuestionForm run={run} busy={busy} question={q} tags={tags} /></FormDialog>
           <button className={secondary} disabled={busy} onClick={() => {
             if (window.confirm(t("confirmDelete"))) void run("question_delete", { question: q.id });
           }}>{t("delete")}</button>
@@ -221,15 +223,9 @@ function Questions({ data, userId, admin, run, busy, name, format }: {
               {q.author_id === userId && <button className={secondary + " justify-self-start"} disabled={busy}
                 onClick={() => void run("accept", { question: q.id, answer: a.id })}>{q.accepted_answer_id === a.id ? t("unaccept") : t("accept")}</button>}
               {(a.author_id === userId || admin) && <div className="flex flex-wrap gap-2">
-                <details className="rounded-xl border p-3"><summary className="cursor-pointer text-sm">{t("edit")}</summary>
-                  <form className="mt-2 grid gap-2" onSubmit={async e => {
-                    e.preventDefault(); const form = e.currentTarget;
-                    if (await run("answer_edit", { question: q.id, answer: a.id, body: new FormData(form).get("body") }))
-                      form.closest("details")?.removeAttribute("open");
-                  }}>
-                    <textarea name="body" className={field} required minLength={3} maxLength={10000} defaultValue={a.body} aria-label={t("body")} />
-                    <button className={button} disabled={busy}>{t("save")}</button>
-                  </form></details>
+                <FormDialog title={t("edit")} error={error ? t("failed") : undefined}>
+                  <AnswerEditForm run={run} busy={busy} questionId={q.id} answerId={a.id} body={a.body} />
+                </FormDialog>
                 <button className={secondary} disabled={busy} onClick={() => {
                   if (window.confirm(t("confirmDelete"))) void run("answer_delete", { question: q.id, answer: a.id });
                 }}>{t("delete")}</button>
@@ -247,4 +243,17 @@ function Questions({ data, userId, admin, run, busy, name, format }: {
       </article>;
     })}
   </>;
+}
+
+function AnswerEditForm({ run, busy, questionId, answerId, body }: {
+  run: Run; busy: boolean; questionId: string; answerId: string; body: string;
+}) {
+  const t = useTranslations("Discussion"), close = useCloseFormDialog();
+  return <form className="grid gap-3" onSubmit={async e => {
+    e.preventDefault();
+    if (await run("answer_edit", { question: questionId, answer: answerId, body: new FormData(e.currentTarget).get("body") })) close();
+  }}>
+    <label className="field">{t("body")}<textarea name="body" className={field} required minLength={3} maxLength={10000} defaultValue={body} /></label>
+    <button className={button} disabled={busy}>{t("save")}</button>
+  </form>;
 }

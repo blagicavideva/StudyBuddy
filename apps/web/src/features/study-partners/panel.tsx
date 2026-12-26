@@ -5,6 +5,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { inputInstant, localInput } from "@/features/calendar/dates";
 import type { Database } from "@/lib/supabase/database.types";
 import { partnerAction } from "./actions";
+import { FormDialog, useCloseFormDialog } from "@/components/form-dialog";
 
 type Tables = Database["public"]["Tables"];
 type Functions = Database["public"]["Functions"];
@@ -22,6 +23,7 @@ export function PartnerPanel({ requests, subjects, invitations, matches, sourceI
 }) {
   const t = useTranslations("Partners"), router = useRouter();
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const dialogError = error ? t(error === "duplicate" ? "duplicate" : error === "forbidden" ? "forbidden" : "invalid") : undefined;
   const run: Run = async input => {
     setBusy(true); setError("");
     try {
@@ -41,9 +43,10 @@ export function PartnerPanel({ requests, subjects, invitations, matches, sourceI
     <section className="grid gap-4 rounded-2xl border bg-card p-5">
       <h2 className="text-xl font-bold">{t("myRequests")}</h2>
       {!subjects.length ? <p>{t("chooseSubjects")} <Link href="/profile/edit" className="text-primary underline">{t("profile")}</Link></p> :
-        <details className="rounded-xl border p-3"><summary className="cursor-pointer font-semibold">{t("newRequest")}</summary>
-          <div className="mt-4"><RequestForm subjects={subjects} zone={zone} locale={locale} busy={busy} run={run}
-            onSaved={id => router.push(`/partners?request=${id}`)} /></div></details>}
+        <div><FormDialog title={t("newRequest")} error={dialogError}>
+          <RequestForm subjects={subjects} zone={zone} locale={locale} busy={busy} run={run}
+            onSaved={id => router.push(`/partners?request=${id}`)} />
+        </FormDialog></div>}
       {!requests.length && <p className="text-sm text-muted-foreground">{t("noRequests")}</p>}
       {requests.map(r => {
         const active = r.status === "open" && Date.parse(r.starts_at) > now;
@@ -58,9 +61,10 @@ export function PartnerPanel({ requests, subjects, invitations, matches, sourceI
               if (window.confirm(t("confirmClose"))) void run({ action: "close", id: r.id });
             }}>{t("close")}</button>
           </div>}
-          {r.status === "open" && <details><summary className="cursor-pointer text-sm text-primary">{t("edit")}</summary>
-            <div className="mt-3"><RequestForm initial={r} subjects={subjects} zone={zone} locale={locale} busy={busy} run={run}
-              onSaved={id => router.push(`/partners?request=${id}`)} /></div></details>}
+          {r.status === "open" && <div><FormDialog title={t("edit")} error={dialogError}>
+            <RequestForm initial={r} subjects={subjects} zone={zone} locale={locale} busy={busy} run={run}
+              onSaved={id => router.push(`/partners?request=${id}`)} />
+          </FormDialog></div>}
         </article>;
       })}
     </section>
@@ -99,6 +103,7 @@ function RequestForm({ initial, subjects, zone, locale, busy, run, onSaved }: {
   initial?: RequestRow; subjects: Subject[]; zone: string; locale: string; busy: boolean; run: Run; onSaved: (id: string) => void;
 }) {
   const t = useTranslations("Partners");
+  const close = useCloseFormDialog();
   const [dateError, setDateError] = useState(false);
   return <form className="grid gap-3" onSubmit={async e => {
     e.preventDefault(); const form = e.currentTarget, fd = new FormData(form);
@@ -109,7 +114,7 @@ function RequestForm({ initial, subjects, zone, locale, busy, run, onSaved }: {
       start, end, meeting: fd.get("meeting"), style: fd.get("style") });
     if (result.success && result.id) {
       if (!initial) form.reset();
-      form.closest("details")?.removeAttribute("open"); onSaved(result.id);
+      close(); onSaved(result.id);
     }
   }}>
     <label className="field">{t("subject")}<select aria-label={t("subject")} className="select" name="subject" defaultValue={initial?.subject_id} required>

@@ -5,11 +5,20 @@ import { CalendarDays, MessageCircle, ListChecks } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { createEvent, createTask, sendMessage, completeTask } from "./actions";
+import { FormDialog, useCloseFormDialog } from "@/components/form-dialog";
 
 type EventRow = { id: string; title: string; description: string; starts_at: string; ends_at: string | null; location: string; meeting_url: string | null };
 type MessageRow = { id: string; content: string; created_at: string; author_id: string; profiles: { display_name: string } | null };
 type TaskRow = { id: string; title: string; description: string; due_at: string | null; completed_at: string | null; creator_id: string };
 type Notice = { error?: string; success?: boolean };
+
+function DialogActionForm({ run, action, children }: {
+  run: (action: () => Promise<Notice>, onSuccess?: () => void) => void;
+  action: (fd: FormData) => Promise<Notice>; children: React.ReactNode;
+}) {
+  const close = useCloseFormDialog();
+  return <form className="grid gap-4" action={fd => run(() => action(fd), close)}>{children}</form>;
+}
 
 export function CollaborationPanel({ groupId, events, messages, tasks, myId, canCreateEvents }: {
   groupId: string; events: EventRow[]; messages: MessageRow[]; tasks: TaskRow[]; myId: string; canCreateEvents: boolean;
@@ -17,12 +26,12 @@ export function CollaborationPanel({ groupId, events, messages, tasks, myId, can
   const t = useTranslations("Collaboration"), locale = useLocale(), router = useRouter();
   const [busy, start] = useTransition(), [notice, setNotice] = useState<"saved" | "failed" | "">("");
   const [tab, setTab] = useState<"calendar" | "chat" | "tasks">("calendar");
-  function run(action: () => Promise<Notice>) {
+  function run(action: () => Promise<Notice>, onSuccess?: () => void) {
     start(async () => {
       try {
         const result = await action();
         setNotice(result.success ? "saved" : "failed");
-        if (result.success) router.refresh();
+        if (result.success) { router.refresh(); onSuccess?.(); }
       } catch { setNotice("failed"); }
     });
   }
@@ -44,13 +53,12 @@ export function CollaborationPanel({ groupId, events, messages, tasks, myId, can
         </article>)}
         {!events.length && <p className="text-sm text-muted-foreground">{t("noEvents")}</p>}
       </div>
-      {canCreateEvents && <form className="grid content-start gap-4 rounded-2xl border bg-background p-4" action={fd => run(() => createEvent({
+      {canCreateEvents && <div><FormDialog title={t("addEvent")} primary error={notice === "failed" ? t("failed") : undefined}><DialogActionForm run={run} action={fd => createEvent({
         groupId, title: fd.get("title"), description: fd.get("description"),
         startsAt: new Date(String(fd.get("startsAt"))).toISOString(),
         endsAt: fd.get("endsAt") ? new Date(String(fd.get("endsAt"))).toISOString() : "",
         location: fd.get("location"), meetingUrl: fd.get("meetingUrl"),
-      }))}>
-        <h3 className="text-lg font-bold">{t("addEvent")}</h3>
+      })}>
         <label className="field">{t("title")}<input className="select" name="title" minLength={3} maxLength={120} required /></label>
         <label className="field">{t("description")}<textarea className="select" name="description" maxLength={2000} /></label>
         <label className="field">{t("start")}<input className="select" type="datetime-local" name="startsAt" required /></label>
@@ -58,7 +66,7 @@ export function CollaborationPanel({ groupId, events, messages, tasks, myId, can
         <label className="field">{t("location")}<input className="select" name="location" maxLength={200} /></label>
         <label className="field">{t("meetingUrl")}<input className="select" name="meetingUrl" type="url" /></label>
         <Button disabled={busy}>{t("saveEvent")}</Button>
-      </form>}
+      </DialogActionForm></FormDialog></div>}
     </div>}
     {tab === "chat" && <div className="grid gap-4">
       <div className="grid max-h-96 gap-2 overflow-auto">
@@ -85,16 +93,15 @@ export function CollaborationPanel({ groupId, events, messages, tasks, myId, can
         </article>)}
         {!tasks.length && <p className="text-sm text-muted-foreground">{t("noTasks")}</p>}
       </div>
-      <form className="grid content-start gap-4 rounded-2xl border bg-background p-4" action={fd => run(() => createTask({
+      <div><FormDialog title={t("addTask")} primary error={notice === "failed" ? t("failed") : undefined}><DialogActionForm run={run} action={fd => createTask({
         groupId, title: fd.get("title"), description: fd.get("description"),
         dueAt: fd.get("dueAt") ? new Date(String(fd.get("dueAt"))).toISOString() : "",
-      }))}>
-        <h3 className="text-lg font-bold">{t("addTask")}</h3>
+      })}>
         <label className="field">{t("taskTitle")}<input className="select" name="title" minLength={3} maxLength={160} required /></label>
         <label className="field">{t("details")}<textarea className="select" name="description" maxLength={2000} /></label>
         <label className="field">{t("due")}<input className="select" type="datetime-local" name="dueAt" /></label>
         <Button disabled={busy}>{t("add")}</Button>
-      </form>
+      </DialogActionForm></FormDialog></div>
     </div>}
   </section>;
 }

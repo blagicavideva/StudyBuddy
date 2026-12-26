@@ -5,6 +5,8 @@ import { JoinGroup } from "@/features/groups/join-controls";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { GraduationCap, Handshake } from "lucide-react";
+import { FormDialog } from "@/components/form-dialog";
+import { GroupForm } from "@/features/groups/group-form";
 export default async function Page({
   params,
   searchParams,
@@ -40,9 +42,9 @@ export default async function Page({
           </Link>
         </div>
         <div>
-          <Link href="/groups/new" className="inline-block rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white">
-            {t("create")}
-          </Link>
+          <FormDialog title={t("newTitle")} trigger={t("create")} primary>
+            <GroupForm subjects={subjects ?? []} />
+          </FormDialog>
         </div>
       </header>
       <form className="flex flex-wrap gap-3" method="get">

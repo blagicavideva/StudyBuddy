@@ -1,5 +1,6 @@
 "use client";
 import { ClientForm } from "@/components/client-form";
+import { FormDialog } from "@/components/form-dialog";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -243,9 +244,8 @@ export function GroupSettings({ group }: { group: StudyGroup }) {
     }),
   });
   return (
-    <details className="rounded-2xl border bg-card p-5">
-      <summary className="cursor-pointer font-bold">{t("settings")}</summary>
-      <ClientForm onSubmit={form.handleSubmit(action.run)} className="mt-5 grid gap-4">
+    <div><FormDialog title={t("settings")}>
+      <ClientForm onSubmit={form.handleSubmit(action.run)} className="grid gap-4">
         <div className="field">
           <Label htmlFor="edit-group-name">{t("name")}</Label>
           <Input id="edit-group-name" {...form.register("name")} />
@@ -290,6 +290,6 @@ export function GroupSettings({ group }: { group: StudyGroup }) {
         <ActionFeedback {...action.result} />
         <Button disabled={action.pending}>{c(action.pending ? "saving" : "save")}</Button>
       </ClientForm>
-    </details>
+    </FormDialog></div>
   );
 }

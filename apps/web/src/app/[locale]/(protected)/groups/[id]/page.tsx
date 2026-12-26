@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { LeaveGroup } from "@/features/groups/join-controls";
 import { InvitePanel, MemberList, GroupSettings } from "@/features/groups/group-management";
 import { MaterialCard } from "@/features/materials/material-card";
+import { MaterialDialog } from "@/features/materials/material-dialog";
 import { MaterialFilters } from "@/features/materials/material-filters";
 import { materialFiltersSchema } from "@/lib/validation/material-filters";
 import { CollaborationPanel } from "@/features/collaboration/collaboration-panel";
@@ -112,12 +113,7 @@ export default async function Page({
         </p>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <h1 className="break-words text-3xl font-bold">{group.name}</h1>
-          <Link
-            href={`/groups/${id}/materials/new`}
-            className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
-          >
-            {m("add")}
-          </Link>
+          <MaterialDialog groupId={id} title={m("add")} />
         </div>
         <p className="mt-3 whitespace-pre-wrap text-muted-foreground">{group.description}</p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs">

@@ -6,6 +6,7 @@ import { calendarItems, indexItems, type CalendarItem } from "@/features/calenda
 import { calendarRange, dateKey, defaultZone, localInput, shiftDate, validDate, validZone, type CalendarView } from "@/features/calendar/dates";
 import { EventForm } from "@/features/calendar/event-form";
 import { CalendarDate } from "@/features/calendar/date-picker";
+import { FormDialog } from "@/components/form-dialog";
 
 type Params = Record<string, string | string[] | undefined>;
 export default async function Page({ params, searchParams }: {
@@ -41,12 +42,11 @@ export default async function Page({ params, searchParams }: {
       {item.location && <p className="text-sm text-muted-foreground">{item.location}</p>}
       {item.description && <p className="mt-1 whitespace-pre-wrap text-sm">{item.description}</p>}
       {item.href && <Link href={item.href} className="mt-2 inline-block text-sm font-semibold text-primary">{t("openSource")}</Link>}
-      {item.kind === "personal" && <details className="mt-3">
-        <summary className="cursor-pointer text-sm font-semibold text-primary">{t("edit")}</summary>
-        <div className="mt-3"><EventForm key={`${item.id}-${item.start}-${item.end}-${item.title}-${item.description}-${item.location}`}
+      {item.kind === "personal" && <div className="mt-3"><FormDialog title={t("edit")}>
+        <EventForm key={`${item.id}-${item.start}-${item.end}-${item.title}-${item.description}-${item.location}`}
           initial={{ id: item.id, title: item.title, description: item.description, location: item.location,
-            start: localInput(item.start, zone), end: localInput(item.end!, zone) }} /></div>
-      </details>}
+            start: localInput(item.start, zone), end: localInput(item.end!, zone) }} />
+      </FormDialog></div>}
     </article>;
   }
   const heading = view === "month" ? dayLabel(date, { month: "long", year: "numeric" })

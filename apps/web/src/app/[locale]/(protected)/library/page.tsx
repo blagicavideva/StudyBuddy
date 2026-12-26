@@ -3,10 +3,12 @@ import { requireUser } from "@/features/auth/require-user";
 import { Link } from "@/i18n/navigation";
 import { MaterialCard } from "@/features/materials/material-card";
 import { DeleteNoteButton } from "@/features/materials/material-controls";
+import { FormDialog } from "@/components/form-dialog";
+import { PersonalNoteForm } from "@/features/materials/personal-note-form";
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const { user, supabase } = await requireUser(locale);
-  const [{ data: notes }, { data: saved }] = await Promise.all([
+  const [{ data: notes }, { data: saved }, { data: subjects }] = await Promise.all([
     supabase
       .from("personal_notes")
       .select("*")
@@ -17,6 +19,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       .select("material_id,materials(*)")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }),
+    supabase.from("subjects").select("*"),
   ]);
   const t = await getTranslations("Library"),
     c = await getTranslations("Common"),
@@ -28,12 +31,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           <h1 className="text-3xl font-bold">{t("title")}</h1>
           <p className="mt-2 text-muted-foreground">{t("description")}</p>
         </div>
-        <Link
-          href="/library/notes/new"
-          className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
-        >
-          {t("newNote")}
-        </Link>
+        <FormDialog title={t("newNote")} primary>
+          <PersonalNoteForm subjects={subjects ?? []} />
+        </FormDialog>
       </header>
       <section>
         <h2 className="mb-4 text-xl font-bold">{t("notes")}</h2>
