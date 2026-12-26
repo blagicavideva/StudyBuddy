@@ -1,7 +1,7 @@
 # Naloge za drugega člana ekipe
 
-Pomodoro (9) je zdaj implementiran v `features/pomodoro`; spodnja merila ostanejo njegova specifikacija.
-Drugemu članu ostajajo naloge 10, 11 in 13. Njihovi zasloni, tabele in poslovna logika še niso implementirani.
+Pomodoro (9), ankete (11) ter vprašanja in odgovori (13) so implementirani. Spodnja merila ostanejo njihove specifikacije.
+Od teh nalog ostaja iskanje učnega partnerja (10).
 Razširitve 18, 20 in 21 so ločen poznejši obseg; tutorstvo (19) je že pripravljeno za katalog FERI.
 
 ## Skupni dogovor

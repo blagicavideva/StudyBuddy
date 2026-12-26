@@ -42,7 +42,8 @@ test("calendar combines group obligations and private events with owner-only edi
   await page.getByRole("link", { name: "Teden", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Rok za nalogo" })).toBeVisible();
   await page.getByRole("link", { name: "Dan", exact: true }).click();
-  await page.getByText("Dodaj osebni termin", { exact: true }).click();
+  await page.getByRole("button", { name: /Dodaj termin za.*26/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
   const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Shrani termin", exact: true }) });
   await form.getByLabel("Naslov", { exact: true }).fill("Osebno učenje");
   await form.getByRole("button", { name: "Shrani termin" }).click();

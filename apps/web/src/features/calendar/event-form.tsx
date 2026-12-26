@@ -4,12 +4,13 @@ import { useTranslations } from "next-intl";
 import { changePersonalEvent, type CalendarActionState } from "./actions";
 
 type Values = { id: string; title: string; description: string; location: string; start: string; end: string };
-export function EventForm({ initial }: { initial: Values }) {
+export function EventForm({ initial, onSaved }: { initial: Values; onSaved?: () => void }) {
   const t = useTranslations("Calendar");
   const [values, setValues] = useState(initial);
   const [state, action, pending] = useActionState(async (previous: CalendarActionState, form: FormData) => {
     const result = await changePersonalEvent(previous, form);
     if (result.success && !initial.id) setValues(initial);
+    if (result.success) onSaved?.();
     return result;
   }, {});
   const change = (field: keyof Values, value: string) => setValues(old => ({ ...old, [field]: value }));

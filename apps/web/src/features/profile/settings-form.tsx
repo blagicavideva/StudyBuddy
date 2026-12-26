@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter, usePathname } from "@/i18n/navigation";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { saveLocale } from "./actions";
 export function SettingsForm() {
@@ -9,8 +8,6 @@ export function SettingsForm() {
     t = useTranslations("Settings"),
     n = useTranslations("Nav"),
     c = useTranslations("Common");
-  const router = useRouter(),
-    path = usePathname();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(false);
   return (
@@ -29,13 +26,16 @@ export function SettingsForm() {
             const next = e.target.value as "sl" | "en";
             setBusy(true);
             setError(false);
-            const result = await saveLocale(next);
-            if (result.error) {
+            try {
+              const result = await saveLocale(next);
+              if (result.error) throw new Error("Unable to save language");
+              // The locale layout owns the document and theme initialization script.
+              // Load the new document so that script runs during HTML parsing.
+              const url = new URL(window.location.href);
+              url.pathname = url.pathname.replace(/^\/(sl|en)(?=\/|$)/, `/${next}`);
+              window.location.replace(url.toString());
+            } catch {
               setError(true);
-              setBusy(false);
-            } else {
-              router.replace(path, { locale: next });
-              router.refresh();
               setBusy(false);
             }
           }}

@@ -125,6 +125,10 @@ export default async function Page({
           <span className="rounded-lg bg-secondary px-3 py-2">{p(group.study_style)}</span>
         </div>
       </header>
+      <div className="flex flex-wrap gap-3">
+        <Link href={`/groups/${id}/discussion?tab=polls`} className="rounded-xl border bg-card px-4 py-2 font-semibold text-primary">{(await getTranslations("Discussion"))("polls")}</Link>
+        <Link href={`/groups/${id}/discussion?tab=questions`} className="rounded-xl border bg-card px-4 py-2 font-semibold text-primary">{(await getTranslations("Discussion"))("questions")}</Link>
+      </div>
       <CollaborationPanel
         groupId={id}
         events={(events ?? []) as never}

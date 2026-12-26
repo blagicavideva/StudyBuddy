@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Brand } from "@/components/layout/brand";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { Link } from "@/i18n/navigation";
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("Auth");
   const n = await getTranslations("Nav");
@@ -27,15 +26,18 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <div className="lg:hidden">
             <Brand />
           </div>
+          {/* Locale changes require a new document for theme initialization. */}
+          {/* eslint-disable @next/next/no-html-link-for-pages */}
           <div className="ml-auto flex items-center gap-3">
-            <Link href="/login" locale="sl" className="text-sm font-semibold">
+            <a href="/sl/login" className="text-sm font-semibold">
               {n("sl")}
-            </Link>
-            <Link href="/login" locale="en" className="text-sm font-semibold">
+            </a>
+            <a href="/en/login" className="text-sm font-semibold">
               {n("en")}
-            </Link>
+            </a>
             <ThemeToggle />
           </div>
+          {/* eslint-enable @next/next/no-html-link-for-pages */}
         </header>
         <div className="mx-auto my-auto w-full max-w-sm py-12">{children}</div>
       </section>

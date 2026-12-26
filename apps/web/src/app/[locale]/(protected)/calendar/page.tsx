@@ -1,10 +1,11 @@
 import { getNow, getTranslations } from "next-intl/server";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/features/auth/require-user";
 import { calendarItems, indexItems, type CalendarItem } from "@/features/calendar/data";
 import { calendarRange, dateKey, defaultZone, localInput, shiftDate, validDate, validZone, type CalendarView } from "@/features/calendar/dates";
 import { EventForm } from "@/features/calendar/event-form";
+import { CalendarDate } from "@/features/calendar/date-picker";
 
 type Params = Record<string, string | string[] | undefined>;
 export default async function Page({ params, searchParams }: {
@@ -75,15 +76,15 @@ export default async function Page({ params, searchParams }: {
           {dayLabel(day, { weekday: "short" })}</div>)}
         {range.days.map(day => {
           const entries = byDay.get(day) ?? [];
-          return <div key={day} className={`min-h-16 min-w-0 border-b border-r p-1 sm:min-h-28 sm:p-2 ${day.slice(0, 7) !== date.slice(0, 7) ? "bg-secondary/50 text-muted-foreground" : ""}`}>
-            <Link href={url(day, "day")} aria-label={dayLabel(day, { dateStyle: "full" })}
-              className={`inline-flex size-6 items-center justify-center rounded-full text-xs font-semibold sm:text-sm ${day === today ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}>
-              {Number(day.slice(-2))}</Link>
-            <div className="mt-1 grid gap-1">{entries.slice(0, 3).map(item =>
+          return <div key={day} className={`relative min-h-16 min-w-0 border-b border-r p-1 pt-7 sm:min-h-28 sm:p-2 sm:pt-9 ${day.slice(0, 7) !== date.slice(0, 7) ? "bg-secondary/50 text-muted-foreground" : ""}`}>
+            <CalendarDate day={day} label={String(Number(day.slice(-2)))} accessibleLabel={dayLabel(day, { dateStyle: "full" })}
+              className="absolute inset-0 flex size-full items-start justify-start p-1 text-xs font-semibold hover:bg-secondary/40 sm:p-2 sm:text-sm"
+              labelClassName={`inline-flex size-6 items-center justify-center rounded-full ${day === today ? "bg-primary text-primary-foreground" : ""}`} />
+            <div className="pointer-events-none relative z-10 grid gap-1">{entries.slice(0, 3).map(item =>
               <Link key={item.id} href={url(day, "day") + `#event-${item.id}`}
-                className={`min-w-0 truncate rounded px-1 text-[10px] font-medium sm:px-2 sm:py-1 sm:text-xs ${colors[item.kind]}`}>
+                className={`pointer-events-auto min-w-0 truncate rounded px-1 text-[10px] font-medium sm:px-2 sm:py-1 sm:text-xs ${colors[item.kind]}`}>
                 <span className="hidden sm:inline">{time(item.start)} </span>{item.title}</Link>)}
-              {entries.length > 3 && <Link href={url(day, "day")} className="text-xs text-primary">+{entries.length - 3}</Link>}
+              {entries.length > 3 && <Link href={url(day, "day")} className="pointer-events-auto text-xs text-primary">+{entries.length - 3}</Link>}
             </div>
           </div>;
         })}
@@ -91,7 +92,8 @@ export default async function Page({ params, searchParams }: {
         {range.days.map(day => {
           const entries = byDay.get(day) ?? [];
           return <section key={day} className="grid content-start gap-3 rounded-xl border p-3">
-            <h3 className="font-semibold capitalize">{dayLabel(day, { weekday: "long", day: "numeric", month: "short" })}</h3>
+            <h3 className="font-semibold capitalize"><CalendarDate day={day} label={dayLabel(day, { weekday: "long", day: "numeric", month: "short" })}
+              className="rounded-lg px-2 py-1 text-left hover:bg-secondary" /></h3>
             {entries.length ? entries.map(item => agendaItem(item, day)) : <p className="text-sm text-muted-foreground">{t("empty")}</p>}
           </section>;
         })}
@@ -101,9 +103,5 @@ export default async function Page({ params, searchParams }: {
       </div>
       <p className="text-xs text-muted-foreground">{t("timezone", { zone })}</p>
     </section>
-    <details className="rounded-2xl border bg-card p-5">
-      <summary className="cursor-pointer font-semibold"><Plus className="mr-2 inline size-4" />{t("add")}</summary>
-      <div className="mt-4"><EventForm key={date} initial={{ id: "", title: "", description: "", location: "", start: date + "T09:00", end: date + "T10:00" }} /></div>
-    </details>
   </div>;
 }

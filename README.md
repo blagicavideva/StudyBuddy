@@ -71,9 +71,9 @@ Stanje spodaj velja za spletno različico in njen Expo Go ovoj. Zadnje lokalno p
 | 8   | Obvestila v aplikaciji                                          | Implementirano – brez Web Push/e-pošte              |
 | 9   | Pomodoro in statistika                                          | Implementirano: časovnik, premori, zasebne seje in statistika |
 | 10  | Iskanje učnega partnerja                                        | Prepuščeno drugemu članu                            |
-| 11  | Ankete v skupini                                                | Prepuščeno drugemu članu                            |
+| 11  | Ankete v skupini | Implementirano – ankete in izbira terminov |
 | 12  | Skupinski seznam opravil                                        | Implementirano – faza 3b                            |
-| 13  | Vprašanja in odgovori                                           | Prepuščeno drugemu članu                            |
+| 13  | Vprašanja in odgovori | Implementirano – skupinske razprave |
 | 14  | Iskanje, filtri in razvrščanje gradiv                           | Končano – faza 2                                    |
 | 15  | Nastavitve načina učenja                                        | Profil in skupine končani; zahteve so del naloge 10 |
 | 16  | Lokacija srečanja in povezava do srečanja                       | Implementirano – faza 3                             |
@@ -82,10 +82,10 @@ Stanje spodaj velja za spletno različico in njen Expo Go ovoj. Zadnje lokalno p
 | 19  | Tutorji: katalog, profili, prošnje in zasebne učne skupine       | Implementirano za FERI IPT UN; katalog 2026/27      |
 | 20  | Zasebna sporočila                                               | Poznejša razširitev                                 |
 | 21  | Učne sobe                                                       | Poznejša razširitev                                 |
-| 22  | Osebni koledar                                                  | Delni pregled skupinskih dogodkov na domači strani  |
+| 22  | Osebni koledar | Implementirano – osebni in skupinski termini, roki in tutorstvo |
 
 Pomodoro je opisan v [navodilih za uporabo in preverjanje](dokumentacija/pomodoro.md).
-Za preostale tri prepuščene naloge (10, 11 in 13) so pripravljena [navodila za drugega člana](dokumentacija/naloge-drugega-clana.md).
+Za preostalo nalogo 10 so pripravljena [navodila za drugega člana](dokumentacija/naloge-drugega-clana.md). Nalogi 11 in 13 sta implementirani v skupinskih razpravah.
 
 Katalog in tutorski tok sta opisana v [dokumentaciji FERI IPT](dokumentacija/katalog-feri.md). Uporabnik ob registraciji ali v profilu izbere univerzo, fakulteto, program in predmete iz vseh letnikov; tutor lahko objavi ponudbo predmetov in prejema prošnje za srečanje. Razširitev je omejena na katalog FERI IPT UN za 2026/27, druge ustanove in programe je treba dodati po pregledu njihovih uradnih predmetnikov. Predlog kataloga se shrani v pregled in ne postane samodejno uradni podatek.
 

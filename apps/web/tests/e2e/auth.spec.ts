@@ -116,9 +116,14 @@ test("register, confirm email, edit profile, switch language and reset password"
   expect(storedAvatar.status()).toBe(200);
   expect(storedAvatar.headers()["content-type"]).toBe("image/png");
   await page.goto("/sl/settings");
+  const scriptWarnings: string[] = [];
+  page.on("console", message => {
+    if (/encountered a script tag|consider using a template tag/i.test(message.text())) scriptWarnings.push(message.text());
+  });
   await page.getByLabel("Jezik aplikacije").selectOption("en");
   await expect(page).toHaveURL(/\/en\/settings/);
   await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+  expect(scriptWarnings).toEqual([]);
   await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/en\/login/);
   await page.goto("/en/reset-password");

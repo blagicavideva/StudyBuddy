@@ -3,6 +3,80 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      answer_votes: {
+        Row: {
+          answer_id: string;
+          user_id: string;
+          value: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer_id: string;
+          user_id: string;
+          value: number;
+        };
+        Update: {
+          answer_id?: string;
+          user_id?: string;
+          value?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "answer_votes_answer_id_fkey";
+            columns: ["answer_id"];
+            isOneToOne: false;
+            referencedRelation: "answers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "answer_votes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      answers: {
+        Row: {
+          author_id: string;
+          body: string;
+          created_at: string;
+          id: string;
+          question_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id: string;
+          body: string;
+          created_at?: string;
+          id?: string;
+          question_id: string;
+        };
+        Update: {
+          author_id?: string;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          question_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "answers_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "answers_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       catalog_suggestions: {
         Row: {
           created_at: string;
@@ -542,6 +616,148 @@ export type Database = {
           },
         ];
       };
+      poll_options: {
+        Row: {
+          ends_at: string | null;
+          id: string;
+          label: string;
+          location: string;
+          poll_id: string;
+          starts_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          ends_at?: string | null;
+          id?: string;
+          label: string;
+          location?: string;
+          poll_id: string;
+          starts_at?: string | null;
+        };
+        Update: {
+          ends_at?: string | null;
+          id?: string;
+          label?: string;
+          location?: string;
+          poll_id?: string;
+          starts_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "poll_options_poll_id_fkey";
+            columns: ["poll_id"];
+            isOneToOne: false;
+            referencedRelation: "polls";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      poll_votes: {
+        Row: {
+          option_id: string;
+          poll_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          option_id: string;
+          poll_id: string;
+          user_id: string;
+        };
+        Update: {
+          option_id?: string;
+          poll_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "poll_votes_option_id_fkey";
+            columns: ["option_id"];
+            isOneToOne: false;
+            referencedRelation: "poll_options";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "poll_votes_poll_id_fkey";
+            columns: ["poll_id"];
+            isOneToOne: false;
+            referencedRelation: "polls";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "poll_votes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      polls: {
+        Row: {
+          author_id: string;
+          closes_at: string;
+          converted_at: string | null;
+          created_at: string;
+          event_id: string | null;
+          group_id: string;
+          id: string;
+          kind: string;
+          multiple: boolean;
+          question: string;
+          revision: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id: string;
+          closes_at: string;
+          converted_at?: string | null;
+          created_at?: string;
+          event_id?: string | null;
+          group_id: string;
+          id?: string;
+          kind: string;
+          multiple?: boolean;
+          question: string;
+          revision?: number;
+        };
+        Update: {
+          author_id?: string;
+          closes_at?: string;
+          converted_at?: string | null;
+          created_at?: string;
+          event_id?: string | null;
+          group_id?: string;
+          id?: string;
+          kind?: string;
+          multiple?: boolean;
+          question?: string;
+          revision?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "polls_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "polls_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: true;
+            referencedRelation: "group_events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "polls_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       pomodoro_sessions: {
         Row: {
           active_intervals: NonNullable<Json>;
@@ -788,6 +1004,134 @@ export type Database = {
           },
         ];
       };
+      question_tags: {
+        Row: {
+          question_id: string;
+          tag_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          question_id: string;
+          tag_id: string;
+        };
+        Update: {
+          question_id?: string;
+          tag_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_tags_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "question_tags_tag_id_fkey";
+            columns: ["tag_id"];
+            isOneToOne: false;
+            referencedRelation: "tags";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      question_votes: {
+        Row: {
+          question_id: string;
+          user_id: string;
+          value: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          question_id: string;
+          user_id: string;
+          value: number;
+        };
+        Update: {
+          question_id?: string;
+          user_id?: string;
+          value?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_votes_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "question_votes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      questions: {
+        Row: {
+          accepted_answer_id: string | null;
+          author_id: string;
+          body: string;
+          created_at: string;
+          group_id: string;
+          id: string;
+          subject_id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_answer_id?: string | null;
+          author_id: string;
+          body: string;
+          created_at?: string;
+          group_id: string;
+          id?: string;
+          subject_id: string;
+          title: string;
+        };
+        Update: {
+          accepted_answer_id?: string | null;
+          author_id?: string;
+          body?: string;
+          created_at?: string;
+          group_id?: string;
+          id?: string;
+          subject_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "accepted_answer_same_question";
+            columns: ["id", "accepted_answer_id"];
+            isOneToOne: false;
+            referencedRelation: "answers";
+            referencedColumns: ["question_id", "id"];
+          },
+          {
+            foreignKeyName: "questions_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "questions_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "questions_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       saved_materials: {
         Row: {
           created_at: string;
@@ -878,6 +1222,33 @@ export type Database = {
             columns: ["faculty_id"];
             isOneToOne: false;
             referencedRelation: "faculties";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      tags: {
+        Row: {
+          group_id: string;
+          id: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          group_id: string;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          group_id?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tags_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
             referencedColumns: ["id"];
           },
         ];
@@ -1214,6 +1585,10 @@ export type Database = {
           track_code: string;
           tutor_id: string;
         }[];
+      };
+      group_discussion_action: {
+        Args: { p_action: string; p_data: Json; p_group_id: string };
+        Returns: string;
       };
       group_member_cards: {
         Args: { p_group_id: string };
