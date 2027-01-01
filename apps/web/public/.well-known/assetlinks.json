@@ -1,0 +1,14 @@
+[
+  {
+    "target": {
+      "package_name": "si.studybuddy.app",
+      "sha256_cert_fingerprints": [
+        "00:31:8B:2C:1C:E8:76:DC:48:C8:13:57:83:3D:E6:87:55:DB:FB:ED:5E:CC:4A:B9:4F:20:02:44:AA:2E:4A:6E"
+      ],
+      "namespace": "android_app"
+    },
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ]
+  }
+]
