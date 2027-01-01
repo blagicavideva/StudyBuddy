@@ -30,8 +30,19 @@
     "db:migrate": "npm run db:migrate -w @studybuddy/api",
     "db:seed": "npm run db:seed -w @studybuddy/api"
   },
+  "overrides": {
+    "effect": "3.22.6",
+    "mysql2": "3.27.0",
+    "@expo/fingerprint": {
+      "minimatch": "11.0.27"
+    }
+  },
   "devDependencies": {
     "prettier": "3.10.2",
     "supabase": "3.6.0"
+  },
+  "dependencies": {
+    "effect": "3.22.6",
+    "mysql2": "3.27.0"
   }
 }

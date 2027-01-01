@@ -59,8 +59,8 @@ async function createGroup(page: Page) {
   groups.push(id);
   return { id, name };
 }
-function pdfFixture() {
-  const content = "BT /F1 14 Tf 50 750 Td (StudyBuddy PDF test) Tj ET\n";
+function pdfFixture(padding = 0) {
+  const content = "BT /F1 14 Tf 50 750 Td (StudyBuddy PDF test) Tj ET\n" + " ".repeat(padding);
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -189,9 +189,9 @@ test("publish and preview a PDF, filter materials and save to a private library"
   await form.getByLabel("Letnik", { exact: true }).selectOption("3");
   await form
     .getByLabel("Datoteka", { exact: true })
-    .setInputFiles({ name: "notes.pdf", mimeType: "application/pdf", buffer: pdfFixture() });
+    .setInputFiles({ name: "notes.pdf", mimeType: "application/pdf", buffer: pdfFixture(5 * 1024 * 1024) });
   const uploaded = page.waitForResponse(response =>
-    new URL(response.url()).pathname === "/api/materials" && response.request().method() === "POST");
+    new URL(response.url()).pathname === "/api/materials/complete" && response.request().method() === "POST");
   await form.getByRole("button", { name: "Naloži datoteko", exact: true }).click();
   expect((await uploaded).status()).toBe(201);
   // A fresh dev server compiles the material page on its first visit.
@@ -219,7 +219,7 @@ test("publish and preview a PDF, filter materials and save to a private library"
   await expect.poll(() => page.evaluate(() => Reflect.get(window, "__nativeDownload")?.type)).toBe("file");
   const nativeDownload = await page.evaluate(() => Reflect.get(window, "__nativeDownload")) as { mime: string; base64: string };
   expect(nativeDownload.mime).toBe("application/pdf");
-  expect(Buffer.from(nativeDownload.base64, "base64")).toEqual(pdfFixture());
+  expect(Buffer.from(nativeDownload.base64, "base64")).toEqual(pdfFixture(5 * 1024 * 1024));
   const invalidFile = await page.request.post("/api/materials", {
     multipart: {
       groupId: group.id,

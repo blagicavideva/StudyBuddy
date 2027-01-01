@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { detectFileType, MAX_FILE_BYTES, limitedFormData } from "@/lib/validation/files";
+import { detectFileType, limitedFormData } from "@/lib/validation/files";
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     const file = form.get("file");
     if (!(file instanceof File) || !file.size)
       return Response.json({ error: "fileType" }, { status: 400 });
-    if (file.size > MAX_FILE_BYTES) return Response.json({ error: "fileSize" }, { status: 400 });
+    if (file.size > 4 * 1024 * 1024) return Response.json({ error: "fileSize" }, { status: 400 });
     const bytes = new Uint8Array(await file.arrayBuffer());
     const type = detectFileType(bytes);
     if (!type || !type.mime.startsWith("image/") || type.mime !== file.type)

@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { profileSchema } from "@/lib/validation/auth";
 import { saveProfile, submitCatalogSuggestion } from "./actions";
+import { prepareAvatar } from "@/lib/prepare-avatar";
 export type CatalogItem = { id: string; name_sl: string; name_en: string; faculty_id?: string; university_id?:string; code?:string|null };
 export type ProgramSubject = {id:string;program_id:string;subject_id:string;academic_year:string;study_year:number;semester:string;kind:string;track_code:string|null;subject:{id:string;name_sl:string;name_en:string;code:string|null}};
 type ProfileData = z.infer<typeof profileSchema> & { hasAvatar: boolean };
@@ -96,7 +97,7 @@ export function ProfileForm({
               setStatus("");
               try {
                 const body = new FormData();
-                body.set("file", file);
+                body.set("file", await prepareAvatar(file));
                 const response = await fetch("/api/avatar", { method: "POST", body });
                 const result = await response.json();
                 if (!response.ok) setError(v(result.error));
@@ -105,8 +106,8 @@ export function ProfileForm({
                   setStatus(t("avatarSaved"));
                   router.refresh();
                 }
-              } catch {
-                setError(c("error"));
+              } catch (error) {
+                setError(error instanceof Error && ["fileSize", "fileType"].includes(error.message) ? v(error.message) : c("error"));
               } finally {
                 setUploading(false);
               }

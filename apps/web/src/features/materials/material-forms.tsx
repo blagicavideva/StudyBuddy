@@ -15,6 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { z } from "zod";
 import { Upload } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { MAX_FILE_BYTES } from "@/lib/validation/files";
 
 function MetadataFields({
   prefix,
@@ -163,13 +165,22 @@ export function UploadMaterialForm({ groupId }: { groupId: string }) {
     values: z.infer<typeof materialMetadataSchema>,
   ): Promise<ActionResult<{ id: string }>> {
     if (!file) return { error: "fileType" };
-    const body = new FormData();
-    body.set("groupId", values.groupId);
-    body.set("title", values.title);
-    body.set("topic", values.topic);
-    body.set("studyYear", values.studyYear?.toString() ?? "");
-    body.set("file", file);
-    const response = await fetch("/api/materials", { method: "POST", body });
+    if (file.size > MAX_FILE_BYTES) return { error: "fileSize" };
+    if (!["application/pdf", "image/png", "image/jpeg", "image/webp"].includes(file.type))
+      return { error: "fileType" };
+    const issued = await fetch("/api/materials/upload-ticket", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ groupId: values.groupId }),
+    });
+    if (!issued.ok) return { error: "uploadFailed" };
+    const { ticket, path, token } = await issued.json();
+    const { error } = await createClient().storage.from("materials")
+      .uploadToSignedUrl(path, token, file, { contentType: file.type });
+    if (error) return { error: "uploadFailed" };
+    const response = await fetch("/api/materials/complete", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ticket, metadata: values }),
+    });
     return response.json();
   }
   const action = useAsyncAction(upload, (data) => {

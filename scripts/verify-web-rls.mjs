@@ -11,7 +11,7 @@ const env = Object.fromEntries(
       return [line.slice(0, i), line.slice(i + 1)];
     }),
 );
-const url = env.NEXT_PUBLIC_SUPABASE_URL;
+const url = process.env.LOCAL_SUPABASE_URL ?? env.NEXT_PUBLIC_SUPABASE_URL;
 if (!url?.startsWith("http://127.0.0.1:"))
   throw new Error("RLS checks only run against local Supabase.");
 const admin = createClient(url, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });

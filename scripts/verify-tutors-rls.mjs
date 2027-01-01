@@ -3,12 +3,13 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 const env=Object.fromEntries(readFileSync("apps/web/.env.local","utf8").split(/\r?\n/).filter(x=>x&&!x.startsWith("#")).map(x=>{const i=x.indexOf("=");return [x.slice(0,i),x.slice(i+1)];}));
-if(!env.NEXT_PUBLIC_SUPABASE_URL?.startsWith("http://127.0.0.1:"))throw new Error("RLS tests require local Supabase.");
-const admin=createClient(env.NEXT_PUBLIC_SUPABASE_URL,env.SUPABASE_SECRET_KEY,{auth:{persistSession:false}});
+const url=process.env.LOCAL_SUPABASE_URL??env.NEXT_PUBLIC_SUPABASE_URL;
+if(!url?.startsWith("http://127.0.0.1:"))throw new Error("RLS tests require local Supabase.");
+const admin=createClient(url,env.SUPABASE_SECRET_KEY,{auth:{persistSession:false}});
 const programId="20000000-0000-4000-8000-000000000001",emails=[`tutor-${randomUUID()}@rls.test`,`student-${randomUUID()}@rls.test`,`outsider-${randomUUID()}@rls.test`],ids=[];
 const ok=(r)=>{if(r.error)throw r.error;return r.data;};
 async function newUser(email){const user=ok(await admin.auth.admin.createUser({email,password:"StrongTest123!",email_confirm:true})).user;ids.push(user.id);return user;}
-async function client(email){const c=createClient(env.NEXT_PUBLIC_SUPABASE_URL,env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false}});ok(await c.auth.signInWithPassword({email,password:"StrongTest123!"}));return c;}
+async function client(email){const c=createClient(url,env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false}});ok(await c.auth.signInWithPassword({email,password:"StrongTest123!"}));return c;}
 try{
  const [tutor,student,outsider]=await Promise.all(emails.map(newUser));
  for(const user of [tutor,student,outsider])ok(await admin.from("profiles").update({faculty_id:"10000000-0000-4000-8000-000000000001",program_id:programId,study_year:1}).eq("id",user.id));

@@ -11,7 +11,7 @@ const env = Object.fromEntries(
       return [x.slice(0, i), x.slice(i + 1)];
     }),
 );
-const url = env.NEXT_PUBLIC_SUPABASE_URL;
+const url = process.env.LOCAL_SUPABASE_URL ?? env.NEXT_PUBLIC_SUPABASE_URL;
 if (!url?.startsWith("http://127.0.0.1:")) throw new Error("Local Supabase only.");
 const admin = createClient(url, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } }),
   people = [];
@@ -139,7 +139,6 @@ try {
       .from("group_tasks")
       .insert({
         group_id: groupId,
-        creator_id: owner.id,
         title: "Review the notes",
       })
       .select()

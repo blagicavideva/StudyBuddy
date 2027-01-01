@@ -1800,17 +1800,6 @@ export type Database = {
           tutor_name: string;
         }[];
       };
-      notify_group: {
-        Args: {
-          p_actor?: string;
-          p_body: string;
-          p_group_id: string;
-          p_href: string;
-          p_kind: string;
-          p_title: string;
-        };
-        Returns: undefined;
-      };
       pomodoro_totals: {
         Args: Record<PropertyKey, never>;
         Returns: {
