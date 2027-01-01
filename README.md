@@ -1,5 +1,31 @@
 # StudyBuddy
 
+StudyBuddy je aplikacija za študente, ki združuje študijske skupine, gradiva,
+koledar, klepet, vprašanja, ankete in iskanje učnih partnerjev. Spletna aplikacija
+uporablja Next.js in Supabase ter podpira slovenščino in angleščino.
+
+## 📲 Prenos aplikacije
+
+Android aplikacijo lahko preneseš neposredno ali odpreš spletno različico.
+
+[![Download APK](https://img.shields.io/badge/Download-APK-3ddc84?logo=android&logoColor=white)](releases/StudyBuddy.apk?raw=1)
+[![Prijavi problem](https://img.shields.io/badge/Prijavi%20problem-d73a49?logo=github&logoColor=white)](https://github.com/blagicavideva/StudyBuddy/issues/new)
+[![Odpri spletno aplikacijo](https://img.shields.io/badge/Spletna%20aplikacija-24664f?logo=googlechrome&logoColor=white)](https://studybuddy-6tz3.onrender.com/sl/login)
+
+Po prenosu odpri APK na telefonu Android. Če Android zahteva dovoljenje za
+namestitev iz tega vira, ga omogoči za brskalnik ali upravljalnik datotek.
+Za uporabo potrebuješ internetno povezavo in svoj račun.
+
+## Kazalo vsebine
+
+- [Funkcionalnosti](#funkcionalnosti-nove-različice)
+- [Tehnologije](#tehnologije)
+- [Zagon spletne različice](#zagon-spletne-različice)
+- [Preverjanje spletne različice](#preverjanje-spletne-različice)
+- [Struktura spletnega dela](#struktura-spletnega-dela)
+- [Izdelava Android aplikacije](apps/android-twa/README.md)
+- [Dokumentacija](#dokumentacija)
+
 ## Android APK
 
 Prenesi [StudyBuddy.apk](releases/StudyBuddy.apk) in ga odpri na telefonu Android.
