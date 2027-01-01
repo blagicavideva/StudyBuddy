@@ -1,6 +1,18 @@
 # StudyBuddy
 
-## Ista aplikacija v brskalniku in Expo Go
+## Android APK
+
+Prenesi [StudyBuddy.apk](releases/StudyBuddy.apk) in ga odpri na telefonu Android.
+Če Android zahteva dovoljenje za namestitev iz tega vira, ga omogoči za brskalnik
+ali upravljalnik datotek, nato potrdi namestitev. Aplikacija potrebuje internetno
+povezavo in odpira spletno različico na [StudyBuddy](https://studybuddy-6tz3.onrender.com/sl/login).
+Uporabi svoj običajni račun. Delovanje je odvisno od dostopnosti spletnega strežnika.
+
+Izvorna koda Android in navodila za izdelavo so v
+[apps/android-twa](apps/android-twa/README.md). Podpisni ključ ni v repozitoriju;
+za posodobitve iste aplikacije je potreben isti ključ.
+
+## Lokalni razvoj in Expo Go
 
 `apps/web` je celotna aplikacija. `apps/mobile` je zdaj samo Expo WebView ovoj,
 ki odpre ta isti spletni vmesnik; ločeni mobilni zasloni so odstranjeni.
